@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <title>Usvi — Suas Finanças em equilíbrio</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="auth-required">
+  <main class="auth-screen" id="auth-screen" aria-labelledby="auth-title">
+    <section class="auth-card">
+      <div class="auth-brand"><div class="brand-mark">U</div><div class="brand-copy"><div class="brand-name">Usvi</div><div class="brand-tagline">Suas Finanças em equilíbrio</div></div></div>
+      <h1 id="auth-title">Entrar na sua conta</h1>
+      <p class="auth-description" id="auth-description">Acesse seu perfil financeiro protegido.</p>
+      <div class="auth-message" id="auth-message" role="status" aria-live="polite" hidden></div>
+      <form class="auth-form" id="login-form">
+        <div class="field"><label for="login-email">E-mail</label><input id="login-email" type="email" autocomplete="username" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Informe um e-mail completo, como nome@dominio.com." required></div>
+        <div class="field"><label for="login-password">Senha</label><input id="login-password" type="password" autocomplete="current-password" required></div>
+        <button class="primary-button" type="submit">Entrar</button>
+        <div class="auth-links"><button type="button" data-auth-mode="recovery">Esqueci a senha</button><button type="button" data-auth-mode="activate">Tenho um código</button></div>
+      </form>
+      <form class="auth-form" id="setup-admin-form" hidden>
+        <div class="field"><label for="setup-token">Token exibido no terminal do servidor</label><input id="setup-token" autocomplete="off" required></div>
+        <div class="field"><label for="setup-name">Nome do administrador</label><input id="setup-name" autocomplete="name" maxlength="60" required></div>
+        <div class="field"><label for="setup-email">E-mail</label><input id="setup-email" type="email" autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Informe um e-mail completo, como nome@dominio.com." required></div>
+        <div class="field"><label for="setup-password">Criar senha (mínimo 12 caracteres)</label><input id="setup-password" type="password" autocomplete="new-password" minlength="12" required></div>
+        <button class="primary-button" type="submit">Criar administrador</button>
+      </form>
+      <form class="auth-form" id="recovery-request-form" hidden>
+        <div class="field"><label for="recovery-email">E-mail da conta</label><input id="recovery-email" type="email" autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Informe um e-mail completo, como nome@dominio.com." required></div>
+        <button class="primary-button" type="submit">Solicitar recuperação</button>
+        <div class="auth-links"><button type="button" data-auth-mode="login">Voltar para entrar</button><button type="button" data-auth-mode="reset">Já tenho código aprovado</button></div>
+      </form>
+      <form class="auth-form" id="activate-form" hidden>
+        <div class="field"><label for="activate-email">E-mail da conta</label><input id="activate-email" type="email" autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Informe um e-mail completo, como nome@dominio.com." required></div>
+        <div class="field"><label for="activate-code">Código de ativação entregue pelo administrador</label><input id="activate-code" autocomplete="one-time-code" required></div>
+        <div class="field"><label for="activate-password">Criar senha (mínimo 12 caracteres)</label><input id="activate-password" type="password" autocomplete="new-password" minlength="12" required></div>
+        <div class="field"><label for="activate-password-confirm">Confirmar senha</label><input id="activate-password-confirm" type="password" autocomplete="new-password" minlength="12" required></div>
+        <button class="primary-button" type="submit">Ativar conta e criar senha</button>
+        <div class="auth-links"><button type="button" data-auth-mode="login">Voltar para entrar</button></div>
+      </form>
+      <form class="auth-form" id="reset-password-form" hidden>
+        <div class="field"><label for="reset-email">E-mail da conta</label><input id="reset-email" type="email" autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Informe um e-mail completo, como nome@dominio.com." required></div>
+        <div class="field"><label for="reset-code">Código aprovado pelo administrador</label><input id="reset-code" autocomplete="one-time-code" required></div>
+        <div class="field"><label for="reset-password">Nova senha (mínimo 12 caracteres)</label><input id="reset-password" type="password" autocomplete="new-password" minlength="12" required></div>
+        <div class="field"><label for="reset-password-confirm">Confirmar nova senha</label><input id="reset-password-confirm" type="password" autocomplete="new-password" minlength="12" required></div>
+        <button class="primary-button" type="submit">Redefinir senha</button>
+        <div class="auth-links"><button type="button" data-auth-mode="login">Voltar para entrar</button></div>
+      </form>
+    </section>
+  </main>
+  <div class="app">
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="brand"><div class="brand-mark">U</div><div class="brand-copy"><div class="brand-name">Usvi</div><div class="brand-tagline">Suas Finanças em equilíbrio</div></div></div>
+      <div class="nav-label">Visão geral</div>
+      <button class="nav-item active" data-view="overview"><span class="nav-icon">⌂</span><span>Visão geral</span></button>
+      <div class="nav-label">Dia a dia</div>
+      <button class="nav-item" data-view="transactions"><span class="nav-icon">⇄</span><span>Extrato</span></button>
+      <button class="nav-item" data-view="accounts"><span class="nav-icon">▤</span><span>Contas e cartões</span></button>
+      <button class="nav-item" data-view="budget"><span class="nav-icon">◷</span><span>Orçamento e metas</span></button>
+      <div class="nav-label">Patrimônio</div>
+      <button class="nav-item" data-view="portfolio"><span class="nav-icon">◈</span><span>Carteira de ativos</span></button>
+      <button class="nav-item" data-view="performance"><span class="nav-icon">↗</span><span>Proventos e rentabilidade</span></button>
+      <div class="nav-label">Preferências</div>
+      <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span><span>Configurações</span></button>
+      <div class="sidebar-bottom">
+        <div class="plan-card"><strong>Seu futuro, no seu ritmo</strong><p>Pequenos passos hoje fazem diferença amanhã.</p><button data-view-link="budget">Ver minhas metas →</button></div>
+        <button class="user-row" id="profile-trigger" type="button" aria-label="Abrir perfil e segurança">
+          <div class="avatar" id="active-user-avatar">V</div>
+          <div class="user-meta"><div class="user-name-line"><strong id="active-user-name">Vinícius</strong><span class="user-role-tag" id="active-user-role">Administrador</span></div><span>Minha conta</span></div>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="mobile-topbar-brand" aria-label="Usvi — Suas Finanças em equilíbrio">
+          <div class="brand-mark" aria-hidden="true">U</div>
+          <div class="brand-copy"><div class="brand-name">Usvi</div><div class="brand-tagline">Suas Finanças em equilíbrio</div></div>
+        </div>
+        <div class="breadcrumb"><span id="crumb-group">Visão geral</span> <span aria-hidden="true">/</span> <strong id="crumb-current">Resumo</strong></div>
+        <div class="top-actions">
+          <button class="icon-button" id="help-button" type="button" aria-label="Ajuda" aria-haspopup="dialog" aria-controls="help-modal-backdrop" title="Ajuda">?</button>
+          <button class="icon-button" id="notifications-button" type="button" aria-label="Notificações" aria-haspopup="dialog" aria-controls="notifications-modal-backdrop" title="Notificações"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg><span class="notification-count" id="notification-count" aria-hidden="true" hidden></span></button>
+          <button class="primary-button" id="top-add" type="button" aria-label="Novo lançamento"><span id="top-add-icon" aria-hidden="true">+</span><span class="top-add-label">Novo lançamento</span></button>
+        </div>
+      </header>
+
+      <section class="view active" id="view-overview">
+        <div class="page-heading">
+          <div><p class="eyebrow" id="dashboard-current-date">Segunda-feira, 30 de novembro</p><h1><span id="dashboard-greeting">Bom dia</span>, <span id="active-greeting-name">Vinícius</span> <span aria-hidden="true">✦</span></h1><p class="subtitle">Aqui está um resumo da sua vida financeira.</p></div>
+          <select class="period-select" id="dashboard-period-select" aria-label="Mês do resumo"><option value="2026-11">Novembro de 2026</option></select>
+        </div>
+        <div class="onboarding" id="onboarding">
+          <div class="onboarding-copy"><div class="onboarding-icon">✳</div><div><strong>Deixe tudo com a sua cara</strong><p>Conecte suas contas ou personalize seu planejamento para começar.</p></div></div>
+          <div class="onboarding-actions"><button class="secondary-button" data-open-modal="account">＋ Adicionar conta</button><button class="secondary-button" data-open-modal="contribution">◇ Fazer primeiro aporte</button><button class="secondary-button" id="dismiss-onboarding" aria-label="Dispensar">Agora não</button></div>
+        </div>
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-top"><span>Saldo em contas</span><span class="stat-symbol">▤</span></div><strong class="stat-value" id="balance-value">R$ 12.480,00</strong><span class="stat-foot" id="monthly-flow-summary"><span class="positive">+ R$ 1.240,00</span> neste mês</span></article>
+          <article class="stat-card" id="invoice-stat"><div class="stat-top"><span>Fatura atual</span><span class="stat-symbol" style="color:#bd665c;background:#f8ece9">▣</span></div><strong class="stat-value" id="invoice-value">R$ 2.340,50</strong><span class="stat-foot">Vence em <strong>10 dez</strong> · Cartão principal</span></article>
+          <article class="stat-card"><div class="stat-top"><span>Total investido</span><span class="stat-symbol" style="color:#b1833f;background:#f8f2e7">◈</span></div><strong class="stat-value" id="invested-value">R$ 38.450,00</strong><span class="stat-foot" id="investment-return-foot">Rentabilidade ainda não calculada: não há histórico de cotações.</span></article>
+          <article class="stat-card"><div class="stat-top"><span>Patrimônio líquido</span><span class="stat-symbol">✧</span></div><strong class="stat-value" id="networth-value">R$ 48.589,50</strong><span class="stat-foot">Contas + investimentos − faturas</span></article>
+        </div>
+        <section class="panel monthly-summary-panel" aria-live="polite">
+          <div class="panel-heading"><div><h2 id="monthly-summary-title">Resumo do mês</h2><p>Movimentações do período; variação do caixa considera receitas, despesas e aportes.</p></div></div>
+          <div class="monthly-summary-grid">
+            <article class="monthly-summary-item"><span>Receitas</span><strong id="monthly-income-value" class="monthly-summary-value positive">R$ 0,00</strong></article>
+            <article class="monthly-summary-item"><span>Despesas</span><strong id="monthly-expense-value" class="monthly-summary-value negative">R$ 0,00</strong></article>
+            <article class="monthly-summary-item"><span>Aportes</span><strong id="monthly-contribution-value" class="monthly-summary-value">R$ 0,00</strong></article>
+            <article class="monthly-summary-item"><span>Variação do caixa</span><strong id="monthly-cash-change-value" class="monthly-summary-value">R$ 0,00</strong></article>
+          </div>
+        </section>
+        <div class="content-grid">
+          <section class="panel" id="sample-flow-panel">
+            <div class="panel-heading"><div><h2>Fluxo mensal</h2><p>Entradas e saídas ao longo do tempo</p></div><button class="text-link" data-view-link="transactions">Ver extrato →</button></div>
+            <div class="chart-legend"><span><i class="legend-dot" style="background:#27765e"></i>Entradas</span><span><i class="legend-dot" style="background:#d98778"></i>Saídas</span></div>
+            <div class="chart-wrap"><div class="bars" aria-label="Gráfico de fluxo mensal">
+              <div class="bar-group"><i class="bar in" style="height:51%"></i><i class="bar out" style="height:39%"></i><span class="bar-label">Jun</span></div>
+              <div class="bar-group"><i class="bar in" style="height:65%"></i><i class="bar out" style="height:46%"></i><span class="bar-label">Jul</span></div>
+              <div class="bar-group"><i class="bar in" style="height:55%"></i><i class="bar out" style="height:44%"></i><span class="bar-label">Ago</span></div>
+              <div class="bar-group"><i class="bar in" style="height:77%"></i><i class="bar out" style="height:57%"></i><span class="bar-label">Set</span></div>
+              <div class="bar-group"><i class="bar in" style="height:68%"></i><i class="bar out" style="height:51%"></i><span class="bar-label">Out</span></div>
+              <div class="bar-group current"><i class="bar in" style="height:88%"></i><i class="bar out" style="height:59%"></i><span class="bar-label">Nov</span></div>
+            </div></div>
+          </section>
+          <section class="panel" id="empty-flow-panel" hidden><div class="panel-heading"><div><h2>Fluxo mensal</h2><p>Movimentações do mês selecionado.</p></div></div><div class="empty-note" id="empty-flow-note">Ainda não há movimentações neste perfil.</div></section>
+          <section class="panel" id="sample-allocation-panel">
+            <div class="panel-heading"><div><h2>Alocação da carteira</h2><p>Distribuição por classe de ativo</p></div><button class="text-link" data-view-link="portfolio">Detalhes →</button></div>
+            <div class="allocation-body">
+              <div class="donut" role="img" aria-label="Alocação: ações 43%, renda fixa 26%, fundos imobiliários 17%, cripto e outros 14%"><div class="donut-label"><strong>R$ 38,4k</strong><span>investidos</span></div></div>
+              <div class="allocation-list">
+                <div class="allocation-row"><span class="allocation-name"><i class="asset-dot" style="background:#27765e"></i>Ações</span><strong>43%</strong></div>
+                <div class="allocation-row"><span class="allocation-name"><i class="asset-dot" style="background:#8bb79c"></i>Renda fixa</span><strong>26%</strong></div>
+                <div class="allocation-row"><span class="allocation-name"><i class="asset-dot" style="background:#d2a75f"></i>FIIs</span><strong>17%</strong></div>
+                <div class="allocation-row"><span class="allocation-name"><i class="asset-dot" style="background:#cbd9ce"></i>Outros</span><strong>14%</strong></div>
+              </div>
+            </div>
+          </section>
+          <section class="panel" id="empty-allocation-panel" hidden><div class="panel-heading"><div><h2>Alocação da carteira</h2><p>Os investimentos deste perfil aparecem aqui.</p></div></div><div class="empty-note" id="empty-allocation-note">Ainda não há investimentos neste perfil.</div></section>
+        </div>
+        <section class="panel transactions-panel">
+          <div class="panel-heading"><div><h2 id="monthly-transactions-title">Movimentações do mês</h2><p id="monthly-transactions-caption">Movimentações do período selecionado</p></div><button class="text-link" data-view-link="transactions">Ver todas →</button></div>
+          <div id="recent-transactions" class="table-wrap"></div>
+        </section>
+      </section>
+
+      <section class="view" id="view-transactions">
+        <div class="page-heading"><div><p class="eyebrow">Dia a dia</p><h1>Extrato</h1><p class="subtitle">Todas as movimentações, organizadas por mês.</p></div><button class="secondary-button" id="filter-button" type="button" aria-expanded="false" aria-controls="transaction-filter-panel">☷ <span>Filtros</span></button></div>
+        <section class="panel transaction-filter-panel" id="transaction-filter-panel" hidden>
+          <div class="field"><label for="transaction-month-filter">Mês do extrato</label><select id="transaction-month-filter"><option value="">Todos os meses</option></select></div>
+          <button class="secondary-button" id="clear-transaction-filters" type="button">Limpar filtro</button>
+        </section>
+        <div class="statement-print-header" id="statement-print-header"></div>
+        <section class="panel page-panel"><div class="panel-heading"><div><h2 id="transactions-heading">Movimentações</h2><p id="transactions-caption">Movimentações organizadas por mês</p></div><div class="export-actions"><button class="secondary-button" id="export-pdf" type="button">Exportar PDF</button><button class="text-link" id="export-transactions" type="button">Exportar CSV ↓</button></div></div><div id="all-transactions" class="table-wrap"></div></section>
+      </section>
+
+      <section class="view" id="view-accounts">
+        <div class="page-heading"><div><p class="eyebrow">Dia a dia</p><h1>Contas e cartões</h1><p class="subtitle">Acompanhe seus saldos, limites e faturas.</p></div><button class="primary-button" data-open-modal="account">＋ Adicionar conta</button></div>
+        <div class="page-grid" id="account-list">
+          <article class="mini-card"><span>Conta corrente · Principal</span><strong id="account-balance">R$ 8.920,00</strong><small>Banco do Brasil · Atualizado hoje</small></article>
+          <article class="mini-card"><span>Conta digital · Reserva</span><strong>R$ 3.560,00</strong><small>Nubank · Atualizado hoje</small></article>
+          <article class="mini-card"><span>Cartão de crédito · Visa</span><strong>R$ 2.340,50</strong><small>Fatura fecha em 04 dez · Limite R$ 8.000</small><div class="progress"><i style="width:29%;background:#d29d4c"></i></div></article>
+        </div>
+        <section class="panel page-panel" id="invoice-panel"><div class="panel-heading"><div><h2>Fatura em aberto</h2><p>Próximo vencimento: 10 de dezembro</p></div><button class="secondary-button" id="pay-invoice">Pagar fatura</button></div><div class="mini-card" style="margin-top:15px"><span>Cartão principal</span><strong>R$ 2.340,50</strong><small>29% do limite utilizado</small><div class="progress"><i style="width:29%;background:#d29d4c"></i></div></div></section>
+        <section class="panel page-panel" id="empty-invoice-panel" hidden><div class="panel-heading"><div><h2>Cartões e faturas</h2><p>Este perfil ainda não tem cartões cadastrados.</p></div></div></section>
+      </section>
+
+      <section class="view" id="view-budget">
+        <div class="page-heading"><div><p class="eyebrow">Dia a dia</p><h1>Orçamento e metas</h1><p class="subtitle">Acompanhe limites mensais e avance nos seus objetivos.</p></div><div class="page-heading-actions"><button class="secondary-button" id="new-budget" type="button">＋ Novo orçamento</button><button class="primary-button" id="new-goal" type="button">＋ Nova meta</button></div></div>
+        <section class="panel page-panel"><div class="panel-heading"><div><h2 id="budget-month-title">Orçamentos do mês</h2><p>Despesas por categoria em comparação com o limite mensal.</p></div></div><div class="page-grid budget-grid" id="budget-list"></div></section>
+        <section class="panel page-panel"><div class="panel-heading"><div><h2>Metas de economia</h2><p>Acompanhe o valor guardado, o objetivo e o prazo de cada plano.</p></div></div><div class="goal-list" id="goal-list"></div></section>
+      </section>
+
+      <section class="view" id="view-portfolio">
+        <div class="page-heading"><div><p class="eyebrow">Patrimônio</p><h1>Carteira de ativos</h1><p class="subtitle">Invista com clareza e acompanhe seu patrimônio.</p></div><button class="primary-button" data-open-modal="contribution">＋ Registrar aporte</button></div>
+        <div class="stat-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <article class="stat-card"><div class="stat-top"><span>Patrimônio investido</span><span class="stat-symbol">◈</span></div><strong class="stat-value" id="portfolio-total">R$ 38.450,00</strong><span class="stat-foot" id="portfolio-asset-count">Aportes registrados; ativos individuais não informados.</span></article>
+          <article class="stat-card" id="sample-return-stat"><div class="stat-top"><span>Rentabilidade</span><span class="stat-symbol">↗</span></div><strong class="stat-value positive">+ 8,4%</strong><span class="stat-foot">No acumulado do ano</span></article>
+          <article class="stat-card" id="sample-dividend-stat"><div class="stat-top"><span>Proventos no ano</span><span class="stat-symbol">↓</span></div><strong class="stat-value">R$ 1.248,60</strong><span class="stat-foot">+ 12,3% em relação ao ano passado</span></article>
+        </div>
+        <section class="panel page-panel" id="sample-assets-panel"><div class="panel-heading"><div><h2>Seus ativos</h2><p>Posição atual da carteira</p></div><button class="text-link" data-view-link="performance">Ver proventos →</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Ativo</th><th>Classe</th><th>Quantidade</th><th>Preço médio</th><th style="text-align:right">Valor atual</th></tr></thead><tbody>
+            <tr><td><strong>ITSA4</strong><span class="transaction-sub">Itaúsa</span></td><td>Ações</td><td>320</td><td>R$ 9,84</td><td class="amount">R$ 3.840,00</td></tr>
+            <tr><td><strong>HGLG11</strong><span class="transaction-sub">CSHG Logística</span></td><td>FII</td><td>18</td><td>R$ 158,20</td><td class="amount">R$ 2.970,00</td></tr>
+            <tr><td><strong>Tesouro IPCA+ 2029</strong><span class="transaction-sub">Tesouro Direto</span></td><td>Renda fixa</td><td>—</td><td>—</td><td class="amount">R$ 12.500,00</td></tr>
+            <tr><td><strong>BTC</strong><span class="transaction-sub">Bitcoin</span></td><td>Cripto</td><td>0,021</td><td>R$ 312.400</td><td class="amount">R$ 6.560,40</td></tr>
+          </tbody></table></div>
+        </section>
+        <section class="panel page-panel" id="empty-assets-panel" hidden><div class="panel-heading"><div><h2>Seus ativos</h2><p>Registre aportes e acompanhe sua carteira neste perfil.</p></div></div><div class="empty-note">Ainda não há ativos cadastrados neste perfil.</div></section>
+      </section>
+
+      <section class="view" id="view-performance">
+        <div class="page-heading"><div><p class="eyebrow">Patrimônio</p><h1>Proventos e rentabilidade</h1><p class="subtitle">Acompanhe os frutos dos seus investimentos ao longo do tempo.</p></div><select class="period-select" aria-label="Período"><option>Este ano</option><option>Últimos 12 meses</option></select></div>
+        <div class="stat-grid" id="sample-performance-stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <article class="stat-card"><div class="stat-top"><span>Proventos recebidos</span><span class="stat-symbol">↓</span></div><strong class="stat-value">R$ 1.248,60</strong><span class="stat-foot">Em 2026</span></article>
+          <article class="stat-card"><div class="stat-top"><span>Rentabilidade total</span><span class="stat-symbol">↗</span></div><strong class="stat-value positive">+ 8,4%</strong><span class="stat-foot">vs. CDI: + 2,1 p.p.</span></article>
+          <article class="stat-card"><div class="stat-top"><span>Próximos proventos</span><span class="stat-symbol">◷</span></div><strong class="stat-value">R$ 86,40</strong><span class="stat-foot">Estimativa para dezembro</span></article>
+        </div>
+        <section class="panel page-panel" id="sample-performance-panel"><div class="panel-heading"><div><h2>Últimos proventos</h2><p>Rendimentos recebidos na carteira</p></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Data</th><th>Ativo</th><th>Tipo</th><th style="text-align:right">Valor</th></tr></thead><tbody>
+            <tr><td>18 nov 2026</td><td>HGLG11</td><td>Rendimento</td><td class="amount positive">+ R$ 19,80</td></tr>
+            <tr><td>14 nov 2026</td><td>ITSA4</td><td>JCP</td><td class="amount positive">+ R$ 42,50</td></tr>
+            <tr><td>07 nov 2026</td><td>KNCR11</td><td>Rendimento</td><td class="amount positive">+ R$ 24,10</td></tr>
+          </tbody></table></div>
+        </section>
+        <section class="panel page-panel" id="empty-performance-panel" hidden><div class="panel-heading"><div><h2>Proventos e rentabilidade</h2><p>Os rendimentos deste perfil serão exibidos aqui.</p></div></div><div class="empty-note">Ainda não há histórico de investimentos neste perfil.</div></section>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="page-heading"><div><p class="eyebrow">Preferências</p><h1>Configurações</h1><p class="subtitle">Personalize sua experiência no Usvi.</p></div></div>
+        <section class="panel page-panel"><div class="panel-heading"><div><h2>Organize suas finanças</h2><p>Preferências e ferramentas da sua conta</p></div></div>
+          <div class="settings-list">
+            <div class="setting-row"><div><strong>Categorias e tags</strong><span>Personalize como classifica suas movimentações.</span></div><button class="secondary-button" id="manage-categories">Gerenciar</button></div>
+            <div class="setting-row"><div><strong>Modo escuro</strong><span>Altere a aparência do aplicativo; a preferência fica salva neste navegador.</span></div><button class="secondary-button" id="theme-toggle" type="button" aria-pressed="false">Ativar modo escuro</button></div>
+            <div class="setting-row"><div><strong>Importar movimentações</strong><span>Importe planilhas .xlsx ou arquivos .csv; escolha as abas e confira as colunas antes de salvar.</span></div><button class="secondary-button" id="import-file">Importar arquivo</button><input id="file-input" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
+            <div class="setting-row"><div><strong>Dados da conta</strong><span>Limpe as movimentações e contas financeiras desta conta, sem afetar outros usuários.</span></div><button class="text-link" id="clear-data">Limpar dados</button></div>
+          </div>
+        </section>
+        <section class="panel page-panel" id="admin-users-section" hidden>
+          <div class="panel-heading"><div><h2>Usuários e permissões</h2><p>Administradores e contas pessoais são gerenciados nesta lista única.</p></div><button class="primary-button" id="create-user">＋ Criar usuário</button></div>
+          <p class="user-management-note">Administradores podem gerenciar todas as contas. Contas administradoras excluídas podem ser restauradas com seus dados; contas pessoais são removidas com os dados financeiros. Cada usuário cria a própria senha pelo código de ativação.</p>
+          <div class="settings-list" id="user-list"></div>
+          <div class="auth-message" id="admin-code-result" hidden><span id="admin-code-message"></span><br><code class="admin-code" id="admin-code"></code><button class="text-link" id="copy-admin-code" type="button">Copiar código</button></div>
+        </section>
+        <section class="panel page-panel" id="admin-recovery-section" hidden><div class="panel-heading"><div><h2>Solicitações de recuperação</h2><p>Aprove os pedidos e entregue o código temporário por um canal confiável. A recuperação de uma conta administradora precisa ser aprovada por outro administrador.</p></div><button class="secondary-button" id="refresh-recoveries" type="button">Atualizar</button></div><div class="settings-list" id="recovery-list"></div></section>
+        <section class="panel page-panel" id="personal-security-section" hidden><div class="panel-heading"><div><h2>Segurança da conta</h2><p>Senha pessoal criada na ativação. Em caso de perda, solicite a recuperação na tela de entrada.</p></div></div></section>
+      </section>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Navegação móvel">
+    <button class="active" data-view="overview"><span class="nav-icon">⌂</span>Início</button>
+    <button data-view="transactions"><span class="nav-icon">⇄</span>Extrato</button>
+    <button data-view="accounts"><span class="nav-icon">▤</span>Contas</button>
+    <button data-view="budget"><span class="nav-icon">◷</span>Orçamento</button>
+    <button data-view="portfolio"><span class="nav-icon">◈</span>Carteira</button>
+    <button data-view="settings"><span class="nav-icon">⚙</span>Mais</button>
+  </nav>
+
+  <div class="modal-backdrop" id="modal-backdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head"><div><h2 id="modal-title">Novo lançamento</h2><p id="modal-subtitle">Registre uma movimentação sem sair da tela.</p></div><button class="close-button" id="close-modal" aria-label="Fechar">×</button></div>
+      <form id="entry-form">
+        <div class="type-switch" role="group" aria-label="Tipo de movimentação">
+          <button type="button" class="selected" data-type="expense">Despesa</button><button type="button" data-type="income">Receita</button><button type="button" data-type="contribution">Aporte</button>
+        </div>
+        <div class="field"><label for="entry-description">Descrição</label><input id="entry-description" name="description" placeholder="Ex.: Supermercado" required maxlength="70"></div>
+        <div class="form-row">
+          <div class="field"><label for="entry-amount">Valor (R$)</label><input id="entry-amount" name="amount" type="number" min="0.01" step="0.01" placeholder="0,00" required></div>
+          <div class="field" id="date-field"><label for="entry-date">Data</label><input id="entry-date" name="date" type="date" required></div>
+        </div>
+        <div class="form-row">
+          <div class="field" id="category-field"><label for="entry-category">Categoria</label><select id="entry-category" name="category"><option>Alimentação</option><option>Moradia</option><option>Transporte</option><option>Lazer</option><option>Saúde</option><option>Salário</option><option>Outros</option></select></div>
+          <div class="field" id="account-field"><label for="entry-account">Conta</label><select id="entry-account" name="account"><option>Conta principal</option><option>Conta reserva</option></select></div>
+        </div>
+        <div class="field" id="asset-field" hidden><label for="entry-asset">Ativo / classe</label><select id="entry-asset" name="asset"><option>Ações</option><option>Fundos imobiliários</option><option>Renda fixa</option><option>Cripto</option><option>Outros investimentos</option></select></div>
+        <div class="modal-footer"><button type="button" class="secondary-button" id="cancel-modal">Cancelar</button><button type="submit" class="primary-button" id="submit-entry">Salvar lançamento</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="user-modal-backdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">
+      <div class="modal-head"><div><h2 id="user-modal-title">Adicionar usuário</h2><p id="user-modal-subtitle">Crie um perfil com finanças separadas.</p></div><button class="close-button" id="close-user-modal" aria-label="Fechar">×</button></div>
+      <form id="user-form">
+        <div class="field"><label for="user-name">Nome do usuário</label><input id="user-name" name="name" maxlength="60" placeholder="Ex.: Ana" required></div>
+        <div class="field" id="user-email-field"><label for="user-email">E-mail de acesso</label><input id="user-email" name="email" type="email" autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Informe um e-mail completo, como nome@dominio.com." required></div>
+        <div class="field" id="user-role-field"><label for="user-role">Tipo de conta</label><select id="user-role" name="role"><option value="personal">Pessoal</option><option value="admin">Administradora</option></select></div>
+        <div class="modal-footer"><button type="button" class="secondary-button" id="cancel-user-modal">Cancelar</button><button type="submit" class="primary-button" id="save-user">Criar usuário</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="planning-modal-backdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="planning-modal-title">
+      <div class="modal-head"><div><h2 id="planning-modal-title">Novo orçamento</h2><p id="planning-modal-subtitle">Defina um limite mensal para uma categoria.</p></div><button class="close-button" id="close-planning-modal" type="button" aria-label="Fechar">×</button></div>
+      <form id="planning-form">
+        <div class="field" id="budget-category-field"><label for="budget-category">Categoria</label><select id="budget-category" name="category"><option>Alimentação</option><option>Moradia</option><option>Transporte</option><option>Lazer</option><option>Saúde</option><option>Outros</option></select></div>
+        <div class="field" id="budget-limit-field"><label for="budget-limit">Limite mensal (R$)</label><input id="budget-limit" name="monthlyLimit" type="number" min="0.01" step="0.01" required></div>
+        <div class="field" id="goal-name-field" hidden><label for="goal-name">Nome da meta</label><input id="goal-name" name="goalName" maxlength="60" placeholder="Ex.: Reserva de emergência"></div>
+        <div class="field" id="goal-target-field" hidden><label for="goal-target">Valor desejado (R$)</label><input id="goal-target" name="targetAmount" type="number" min="0.01" step="0.01"></div>
+        <div class="field" id="goal-saved-field" hidden><label for="goal-saved">Valor já guardado (R$)</label><input id="goal-saved" name="savedAmount" type="number" min="0" step="0.01"><small class="field-hint">Atualize este valor ao editar a meta.</small></div>
+        <div class="field" id="goal-deadline-field" hidden><label for="goal-deadline">Prazo</label><input id="goal-deadline" name="deadline" type="date"></div>
+        <div class="modal-footer"><button type="button" class="secondary-button" id="cancel-planning-modal">Cancelar</button><button type="submit" class="primary-button" id="save-planning">Salvar</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="import-preview-backdrop" role="presentation">
+    <section class="modal import-modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title" aria-describedby="import-modal-description">
+      <div class="modal-head"><div><h2 id="import-modal-title">Importar movimentações</h2><p id="import-modal-description">Associe as colunas e revise a prévia antes de adicionar os dados.</p></div><button class="close-button" id="close-import-modal" type="button" aria-label="Fechar">×</button></div>
+      <p class="import-file-name" id="import-file-name"></p>
+      <div class="field" id="import-sheet-field" hidden><label for="import-sheet">Abas da planilha</label><select id="import-sheet"></select><small class="field-hint">Importe todas as abas compatíveis ou escolha uma aba específica.</small></div>
+      <div class="field"><label for="import-account">Adicionar à conta</label><select id="import-account"></select><small class="field-hint">Todas as movimentações importadas serão vinculadas a esta conta.</small></div>
+      <div class="import-mapping-grid">
+        <div class="field"><label for="import-date-column">Data *</label><select id="import-date-column"></select></div>
+        <div class="field"><label for="import-description-column">Descrição *</label><select id="import-description-column"></select></div>
+        <div class="field"><label for="import-income-column">Receitas *</label><select id="import-income-column"></select></div>
+        <div class="field"><label for="import-expense-column">Despesas *</label><select id="import-expense-column"></select></div>
+        <div class="field"><label for="import-counterparty-column">Quem (opcional)</label><select id="import-counterparty-column"></select></div>
+        <div class="field"><label for="import-payment-column">Pagamento (opcional)</label><select id="import-payment-column"></select></div>
+        <div class="field"><label for="import-category-column">Categoria (opcional)</label><select id="import-category-column"></select></div>
+        <div class="field"><label for="import-default-category">Categoria padrão</label><select id="import-default-category"><option>Outros</option><option>Alimentação</option><option>Moradia</option><option>Transporte</option><option>Lazer</option><option>Saúde</option><option>Salário</option></select></div>
+      </div>
+      <p class="import-summary" id="import-summary" aria-live="polite"></p>
+      <div class="import-preview-wrap" id="import-preview-table"></div>
+      <div class="modal-footer"><button type="button" class="secondary-button" id="cancel-import-modal">Cancelar</button><button type="button" class="primary-button" id="confirm-import" disabled>Importar movimentações</button></div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="profile-modal-backdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+      <div class="modal-head"><div><h2 id="profile-modal-title">Minha conta</h2><p>Perfil, papel de acesso e sessão atual.</p></div><button class="close-button" id="close-profile-modal" aria-label="Fechar">×</button></div>
+      <div class="mini-card"><strong id="profile-modal-name">—</strong><small id="profile-modal-email">—</small><span class="category-pill" id="profile-modal-role">—</span></div>
+      <div class="modal-footer"><button type="button" class="secondary-button" id="profile-manage-users" hidden>Gerenciar usuários</button><button type="button" class="primary-button" id="logout-button">Sair da conta</button></div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="help-modal-backdrop" role="presentation">
+    <section class="modal info-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+      <div class="modal-head"><div><h2 id="help-modal-title">Ajuda do Usvi</h2><p>Encontre rapidamente a área certa para cada tarefa.</p></div><button class="close-button" id="close-help-modal" type="button" aria-label="Fechar">×</button></div>
+      <div class="help-content">
+        <article class="help-item"><strong>Dia a dia</strong><p>Registre receitas e despesas em <b>Novo lançamento</b>; consulte o extrato, contas e limites mensais.</p><div class="help-actions"><button type="button" class="secondary-button" data-dialog-view="transactions">Abrir extrato</button><button type="button" class="secondary-button" data-dialog-view="accounts">Abrir contas</button><button type="button" class="secondary-button" data-dialog-view="budget">Orçamentos e metas</button></div></article>
+        <article class="help-item"><strong>Investimentos</strong><p>Registre aportes pela Carteira de ativos. O aporte reduz o saldo da conta e é separado das despesas de consumo.</p><div class="help-actions"><button type="button" class="secondary-button" data-dialog-view="portfolio">Abrir carteira</button><button type="button" class="secondary-button" data-dialog-view="performance">Proventos e rentabilidade</button></div></article>
+        <article class="help-item"><strong>Resumo e exportação</strong><p>A Visão geral consolida saldos e movimentações. No Extrato, filtre por mês e exporte em CSV ou PDF.</p><div class="help-actions"><button type="button" class="secondary-button" data-dialog-view="overview">Abrir visão geral</button></div></article>
+      </div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="notifications-modal-backdrop" role="presentation">
+    <section class="modal info-modal" role="dialog" aria-modal="true" aria-labelledby="notifications-modal-title" aria-describedby="notifications-modal-description">
+      <div class="modal-head"><div><h2 id="notifications-modal-title">Notificações</h2><p id="notifications-modal-description">Avisos baseados nos dados desta conta.</p></div><button class="close-button" id="close-notifications-modal" type="button" aria-label="Fechar">×</button></div>
+      <div class="notification-list" id="notifications-list" aria-live="polite"></div>
+    </section>
+  </div>
+  <div class="modal-backdrop confirmation-backdrop" id="confirmation-backdrop" role="presentation">
+    <section class="modal confirmation-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmation-title" aria-describedby="confirmation-message">
+      <div class="modal-head"><div><h2 id="confirmation-title">Confirmar exclusão</h2><p id="confirmation-message"></p></div></div>
+      <div class="modal-footer"><button type="button" class="secondary-button" id="cancel-confirmation">Cancelar</button><button type="button" class="danger-button" id="accept-confirmation">Excluir</button></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

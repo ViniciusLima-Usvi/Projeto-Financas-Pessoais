@@ -1,0 +1,40 @@
+# Usvi — aplicação local
+
+## Iniciar
+
+No PowerShell, na pasta do projeto:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" .\server.py
+```
+
+Abra `http://127.0.0.1:8000` no navegador. Mantenha a janela do servidor aberta enquanto usar o aplicativo.
+
+## Estrutura dos arquivos
+
+- `index.html`: estrutura e conteúdo das telas.
+- `app.css`: estilos e responsividade.
+- `app.js`: interações e comunicação com o servidor.
+- `server.py`: API e autenticação.
+
+Na primeira inicialização, copie o token exibido no terminal e use-o para configurar a conta administradora. Depois, crie contas pessoais ou administradoras em **Configurações → Usuários e permissões**. Cada pessoa cria a própria senha com o código de ativação entregue pelo administrador.
+
+Em **Orçamento e metas**, cadastre limites mensais por categoria e metas de economia com valor-alvo, valor guardado e prazo. Os gastos do orçamento são calculados pelas despesas registradas no mês atual.
+
+Em **Extrato**, exporte as movimentações filtradas em CSV ou PDF. A opção PDF abre a impressão do navegador; escolha **Salvar como PDF** para baixar o relatório formatado.
+
+Em **Configurações → Importar movimentações**, importe arquivos `.xlsx` ou `.csv` de até 5 MB. Em planilhas com várias abas, escolha uma aba ou importe todas as abas cujas colunas de movimentação sejam compatíveis. Os nomes das colunas são reconhecidos automaticamente quando possível e podem ser associados manualmente na prévia. Escolha a conta de destino e confira os registros antes de confirmar. Valores em **Receitas** e **Despesas** viram movimentações distintas; **Quem** e **Pagamento** ficam nos detalhes e na exportação CSV. Se não houver coluna de categoria, os registros usam **Outros** por padrão.
+
+Em **Configurações → Modo escuro**, alterne entre os temas claro e escuro. A preferência fica salva no navegador utilizado.
+
+## Recuperação de senha
+
+O usuário solicita a recuperação na tela de entrada. Um administrador aprova o pedido em **Configurações → Solicitações de recuperação** e entrega o código temporário por um canal confiável, fora do aplicativo. Para recuperar a senha de uma conta administradora, outro administrador precisa aprovar o pedido. O código expira em 24 horas e só pode ser usado uma vez. O aplicativo não envia e-mails.
+
+Excluir uma conta administradora a desativa sem apagar seus dados financeiros; outro administrador pode restaurá-la em **Usuários e permissões**. Contas pessoais continuam sendo excluídas com seus dados.
+
+## Dados e segurança
+
+Os dados ficam no arquivo `nexo.sqlite3`, na pasta do projeto. Faça cópias de segurança desse arquivo e mantenha-as em local privado. As senhas são armazenadas com hash; dados financeiros e contas são separados por usuário.
+
+Por padrão, o servidor aceita conexões somente deste computador (`127.0.0.1`). Não o exponha diretamente à internet. Uso público requer hospedagem e configuração de HTTPS, cookies seguros e controles operacionais apropriados.
