@@ -21,9 +21,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
+try:
+    import turso_serverless
+except ImportError:
+    turso_serverless = None
+
 
 ROOT = Path(__file__).resolve().parent
 DATABASE_PATH = Path(os.environ.get("NEXO_DB_PATH", ROOT / "nexo.sqlite3"))
+TURSO_DATABASE_URL = os.environ.get("TURSO_DATABASE_URL")
+TURSO_AUTH_TOKEN = os.environ.get("TURSO_AUTH_TOKEN")
 STATIC_ASSETS = {
     "/app.css": (ROOT / "app.css", "text/css; charset=utf-8"),
     "/app.js": (ROOT / "app.js", "text/javascript; charset=utf-8"),
@@ -52,7 +59,21 @@ class ApiError(Exception):
         self.message = message
 
 
+def turso_row_factory(cursor, values):
+    """Mantém o acesso row['coluna'] usado pela aplicação no driver remoto."""
+    columns = [description[0] for description in cursor.description or ()]
+    return dict(zip(columns, values))
+
+
 def connect_db():
+    if TURSO_DATABASE_URL:
+        if turso_serverless is None:
+            raise RuntimeError("O pacote turso_serverless não está instalado.")
+        if not TURSO_AUTH_TOKEN:
+            raise RuntimeError("TURSO_AUTH_TOKEN não foi configurado.")
+        connection = turso_serverless.connect(TURSO_DATABASE_URL, auth_token=TURSO_AUTH_TOKEN)
+        connection.row_factory = turso_row_factory
+        return connection
     connection = sqlite3.connect(DATABASE_PATH, timeout=10)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
@@ -644,6 +665,13 @@ def valid_finance(payload):
 
 
 class UsviHandler(BaseHTTPRequestHandler):
+    def _request_path(self):
+        parsed = urlsplit(self.path)
+        rewritten_route = parse_qs(parsed.query).get("__route", [None])[0]
+        if rewritten_route is not None:
+            return "/api/" + rewritten_route.lstrip("/")
+        return parsed.path
+
     server_version = "UsviLocal/1.0"
 
     def log_message(self, fmt, *args):
@@ -805,7 +833,7 @@ class UsviHandler(BaseHTTPRequestHandler):
         self._send(error.status, {"error": error.message})
 
     def do_GET(self):
-        path = urlsplit(self.path).path
+        path = self._request_path()
         try:
             if path in ("/", "/index.html"):
                 self._send_html(ROOT / "index.html")
@@ -849,7 +877,7 @@ class UsviHandler(BaseHTTPRequestHandler):
             self._send(500, {"error": "Erro interno do servidor."})
 
     def do_POST(self):
-        path = urlsplit(self.path).path
+        path = self._request_path()
         try:
             self._check_origin()
             if path == "/api/me/import/preview":
@@ -899,7 +927,7 @@ class UsviHandler(BaseHTTPRequestHandler):
             self._send(500, {"error": "Erro interno do servidor."})
 
     def do_PUT(self):
-        path = urlsplit(self.path).path
+        path = self._request_path()
         try:
             self._check_origin()
             body = self._body()
@@ -926,7 +954,7 @@ class UsviHandler(BaseHTTPRequestHandler):
             self._send(500, {"error": "Erro interno do servidor."})
 
     def do_DELETE(self):
-        path = urlsplit(self.path).path
+        path = self._request_path()
         try:
             self._check_origin()
             with connect_db() as db:
