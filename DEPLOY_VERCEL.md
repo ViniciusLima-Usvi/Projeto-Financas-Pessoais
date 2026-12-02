@@ -16,11 +16,19 @@ O projeto usa o arquivo `nexo.sqlite3` localmente. Quando as variáveis abaixo e
 
 As tabelas são criadas automaticamente no primeiro acesso. O token Turso deve ficar somente nas variáveis de ambiente; não o coloque no `app.js` nem no Git.
 
-O arquivo local `nexo.sqlite3` não é sincronizado automaticamente com o Turso. Se já houver dados importantes nele, faça uma migração antes de usar o ambiente de produção.
+## Usar o mesmo banco localmente e na Vercel
+
+Por padrão, o servidor local usa `nexo.sqlite3`, que é independente do banco Turso da Vercel. Para que os lançamentos feitos no site publicado também apareçam ao abrir o app local (e vice-versa), configure o servidor local para conectar diretamente ao mesmo Turso:
+
+1. Copie `.env.example` para `.env` na pasta do projeto.
+2. Na Vercel, abra **Project Settings > Environment Variables** e copie os valores de `TURSO_DATABASE_URL` e `TURSO_AUTH_TOKEN` para o `.env` local.
+3. Reinicie o servidor local. O terminal deve indicar **Banco de dados: Turso remoto**.
+
+O `.env` está ignorado pelo Git e não deve ser compartilhado. O app local passa a ler e gravar diretamente no Turso; isso não copia os dados para `nexo.sqlite3` nem mescla automaticamente os dois bancos. Se não configurar o `.env`, o app continuará usando o SQLite local.
 
 ## Migrar os dados locais
 
-Faça a migração uma única vez, de preferência para um banco Turso recém-criado:
+Use este procedimento somente se precisar copiar dados antigos do SQLite para um banco Turso ainda vazio. Não execute a migração contra o banco Turso já usado pela Vercel: ela pode substituir registros com identificadores iguais.
 
 ```powershell
 python -m pip install -r requirements.txt

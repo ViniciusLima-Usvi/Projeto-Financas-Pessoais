@@ -35,6 +35,6 @@ Excluir uma conta administradora a desativa sem apagar seus dados financeiros; o
 
 ## Dados e segurança
 
-Os dados ficam no arquivo `nexo.sqlite3`, na pasta do projeto. Faça cópias de segurança desse arquivo e mantenha-as em local privado. As senhas são armazenadas com hash; dados financeiros e contas são separados por usuário.
+Por padrão, os dados locais ficam no arquivo `nexo.sqlite3`, na pasta do projeto. Para que o app local e o publicado na Vercel usem os mesmos dados, configure um `.env` com as credenciais do mesmo banco Turso usado pela Vercel; veja [DEPLOY_VERCEL.md](./DEPLOY_VERCEL.md). Nesse modo, o app local acessa o Turso diretamente e não sincroniza nem mescla o arquivo SQLite. Faça cópias de segurança do banco que estiver usando e mantenha-as em local privado. As senhas são armazenadas com hash; dados financeiros e contas são separados por usuário.
 
 Por padrão, o servidor aceita conexões somente deste computador (`127.0.0.1`). Não o exponha diretamente à internet. Uso público requer hospedagem e configuração de HTTPS, cookies seguros e controles operacionais apropriados.

@@ -54,16 +54,16 @@
     <aside class="sidebar" aria-label="Navegação principal">
       <div class="brand"><div class="brand-mark">U</div><div class="brand-copy"><div class="brand-name">Usvi</div><div class="brand-tagline">Suas Finanças em equilíbrio</div></div></div>
       <div class="nav-label">Visão geral</div>
-      <button class="nav-item active" data-view="overview"><span class="nav-icon">⌂</span><span>Visão geral</span></button>
+      <button class="nav-item active" data-view="overview"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></span><span>Visão geral</span></button>
       <div class="nav-label">Dia a dia</div>
-      <button class="nav-item" data-view="transactions"><span class="nav-icon">⇄</span><span>Extrato</span></button>
-      <button class="nav-item" data-view="accounts"><span class="nav-icon">▤</span><span>Contas e cartões</span></button>
-      <button class="nav-item" data-view="budget"><span class="nav-icon">◷</span><span>Orçamento e metas</span></button>
+      <button class="nav-item" data-view="transactions"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h15m0 0-4-4m4 4-4 4M20 17H5m0 0 4-4m-4 4 4 4"></path></svg></span><span>Extrato</span></button>
+      <button class="nav-item" data-view="accounts"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 9h18m-5 5h2"></path></svg></span><span>Contas e cartões</span></button>
+      <button class="nav-item" data-view="budget"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span><span>Orçamento e metas</span></button>
       <div class="nav-label">Patrimônio</div>
-      <button class="nav-item" data-view="portfolio"><span class="nav-icon">◈</span><span>Carteira de ativos</span></button>
-      <button class="nav-item" data-view="performance"><span class="nav-icon">↗</span><span>Proventos e rentabilidade</span></button>
+      <button class="nav-item" data-view="portfolio"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16m-14-4 4-4 3 2 5-6"></path></svg></span><span>Carteira de ativos</span></button>
+      <button class="nav-item" data-view="performance"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18 10 12l4 4 6-9m0 0h-5m5 0v5"></path></svg></span><span>Proventos e rentabilidade</span></button>
       <div class="nav-label">Preferências</div>
-      <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span><span>Configurações</span></button>
+      <button class="nav-item" data-view="settings"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h8m4 0h6M3 18h2m4 0h12"></path><circle cx="9" cy="6" r="2"></circle><circle cx="13" cy="12" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg></span><span>Configurações</span></button>
       <div class="sidebar-bottom">
         <div class="plan-card"><strong>Seu futuro, no seu ritmo</strong><p>Pequenos passos hoje fazem diferença amanhã.</p><button data-view-link="budget">Ver minhas metas →</button></div>
         <button class="user-row" id="profile-trigger" type="button" aria-label="Abrir perfil e segurança">
@@ -98,8 +98,8 @@
         </div>
         <div class="stat-grid">
           <article class="stat-card"><div class="stat-top"><span>Saldo em contas</span><span class="stat-symbol">▤</span></div><strong class="stat-value" id="balance-value">R$ 12.480,00</strong><span class="stat-foot" id="monthly-flow-summary"><span class="positive">+ R$ 1.240,00</span> neste mês</span></article>
-          <article class="stat-card" id="invoice-stat"><div class="stat-top"><span>Fatura atual</span><span class="stat-symbol" style="color:#bd665c;background:#f8ece9">▣</span></div><strong class="stat-value" id="invoice-value">R$ 2.340,50</strong><span class="stat-foot">Vence em <strong>10 dez</strong> · Cartão principal</span></article>
-          <article class="stat-card"><div class="stat-top"><span>Total investido</span><span class="stat-symbol" style="color:#b1833f;background:#f8f2e7">◈</span></div><strong class="stat-value" id="invested-value">R$ 38.450,00</strong><span class="stat-foot" id="investment-return-foot">Rentabilidade ainda não calculada: não há histórico de cotações.</span></article>
+          <article class="stat-card" id="invoice-stat"><div class="stat-top"><span>Fatura atual</span><span class="stat-symbol stat-symbol-invoice">▣</span></div><strong class="stat-value" id="invoice-value">R$ 2.340,50</strong><span class="stat-foot">Vence em <strong>10 dez</strong> · Cartão principal</span></article>
+          <article class="stat-card"><div class="stat-top"><span>Total investido</span><span class="stat-symbol stat-symbol-invested">◈</span></div><strong class="stat-value" id="invested-value">R$ 38.450,00</strong><span class="stat-foot" id="investment-return-foot">Rentabilidade ainda não calculada: não há histórico de cotações.</span></article>
           <article class="stat-card"><div class="stat-top"><span>Patrimônio líquido</span><span class="stat-symbol">✧</span></div><strong class="stat-value" id="networth-value">R$ 48.589,50</strong><span class="stat-foot">Contas + investimentos − faturas</span></article>
         </div>
         <section class="panel monthly-summary-panel" aria-live="polite">
@@ -112,10 +112,10 @@
           </div>
         </section>
         <div class="content-grid">
-          <section class="panel" id="sample-flow-panel">
+          <section class="panel" id="monthly-flow-panel">
             <div class="panel-heading"><div><h2>Fluxo mensal</h2><p>Entradas e saídas ao longo do tempo</p></div><button class="text-link" data-view-link="transactions">Ver extrato →</button></div>
             <div class="chart-legend"><span><i class="legend-dot" style="background:#27765e"></i>Entradas</span><span><i class="legend-dot" style="background:#d98778"></i>Saídas</span></div>
-            <div class="chart-wrap"><div class="bars" aria-label="Gráfico de fluxo mensal">
+            <div class="chart-wrap"><div class="bars" id="monthly-flow-chart" aria-label="Gráfico de fluxo mensal">
               <div class="bar-group"><i class="bar in" style="height:51%"></i><i class="bar out" style="height:39%"></i><span class="bar-label">Jun</span></div>
               <div class="bar-group"><i class="bar in" style="height:65%"></i><i class="bar out" style="height:46%"></i><span class="bar-label">Jul</span></div>
               <div class="bar-group"><i class="bar in" style="height:55%"></i><i class="bar out" style="height:44%"></i><span class="bar-label">Ago</span></div>
@@ -123,19 +123,20 @@
               <div class="bar-group"><i class="bar in" style="height:68%"></i><i class="bar out" style="height:51%"></i><span class="bar-label">Out</span></div>
               <div class="bar-group current"><i class="bar in" style="height:88%"></i><i class="bar out" style="height:59%"></i><span class="bar-label">Nov</span></div>
             </div></div>
+            <div class="empty-note" id="empty-flow-chart-note" hidden></div>
           </section>
-          <section class="panel" id="empty-flow-panel" hidden><div class="panel-heading"><div><h2>Fluxo mensal</h2><p>Movimentações do mês selecionado.</p></div></div><div class="empty-note" id="empty-flow-note">Ainda não há movimentações neste perfil.</div></section>
           <section class="panel" id="sample-allocation-panel">
             <div class="panel-heading"><div><h2>Alocação da carteira</h2><p>Distribuição por classe de ativo</p></div><button class="text-link" data-view-link="portfolio">Detalhes →</button></div>
             <div class="allocation-body">
-              <div class="donut" role="img" aria-label="Alocação: ações 43%, renda fixa 26%, fundos imobiliários 17%, cripto e outros 14%"><div class="donut-label"><strong>R$ 38,4k</strong><span>investidos</span></div></div>
-              <div class="allocation-list">
+              <div class="donut" id="allocation-donut" role="img" aria-label="Alocação: ações 43%, renda fixa 26%, fundos imobiliários 17%, cripto e outros 14%"><div class="donut-label"><strong>R$ 38,4k</strong><span>investidos</span></div></div>
+              <div class="allocation-list" id="allocation-list">
                 <div class="allocation-row"><span class="allocation-name"><i class="asset-dot" style="background:#27765e"></i>Ações</span><strong>43%</strong></div>
                 <div class="allocation-row"><span class="allocation-name"><i class="asset-dot" style="background:#8bb79c"></i>Renda fixa</span><strong>26%</strong></div>
                 <div class="allocation-row"><span class="allocation-name"><i class="asset-dot" style="background:#d2a75f"></i>FIIs</span><strong>17%</strong></div>
                 <div class="allocation-row"><span class="allocation-name"><i class="asset-dot" style="background:#cbd9ce"></i>Outros</span><strong>14%</strong></div>
               </div>
             </div>
+            <div class="empty-note" id="empty-allocation-chart-note" hidden></div>
           </section>
           <section class="panel" id="empty-allocation-panel" hidden><div class="panel-heading"><div><h2>Alocação da carteira</h2><p>Os investimentos deste perfil aparecem aqui.</p></div></div><div class="empty-note" id="empty-allocation-note">Ainda não há investimentos neste perfil.</div></section>
         </div>
@@ -230,12 +231,12 @@
   </div>
 
   <nav class="mobile-nav" aria-label="Navegação móvel">
-    <button class="active" data-view="overview"><span class="nav-icon">⌂</span>Início</button>
-    <button data-view="transactions"><span class="nav-icon">⇄</span>Extrato</button>
-    <button data-view="accounts"><span class="nav-icon">▤</span>Contas</button>
-    <button data-view="budget"><span class="nav-icon">◷</span>Orçamento</button>
-    <button data-view="portfolio"><span class="nav-icon">◈</span>Carteira</button>
-    <button data-view="settings"><span class="nav-icon">⚙</span>Mais</button>
+    <button class="active" data-view="overview"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></span>Início</button>
+    <button data-view="transactions"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h15m0 0-4-4m4 4-4 4M20 17H5m0 0 4-4m-4 4 4 4"></path></svg></span>Extrato</button>
+    <button data-view="accounts"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 9h18m-5 5h2"></path></svg></span>Contas</button>
+    <button data-view="budget"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>Orçamento</button>
+    <button data-view="portfolio"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16m-14-4 4-4 3 2 5-6"></path></svg></span>Carteira</button>
+    <button data-view="settings"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h8m4 0h6M3 18h2m4 0h12"></path><circle cx="9" cy="6" r="2"></circle><circle cx="13" cy="12" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg></span>Mais</button>
   </nav>
 
   <div class="modal-backdrop" id="modal-backdrop" role="presentation">
@@ -251,12 +252,30 @@
           <div class="field" id="date-field"><label for="entry-date">Data</label><input id="entry-date" name="date" type="date" required></div>
         </div>
         <div class="form-row">
-          <div class="field" id="category-field"><label for="entry-category">Categoria</label><select id="entry-category" name="category"><option>Alimentação</option><option>Moradia</option><option>Transporte</option><option>Lazer</option><option>Saúde</option><option>Salário</option><option>Outros</option></select></div>
+          <div class="field" id="category-field"><label for="entry-category">Categoria</label><select id="entry-category" name="category"></select></div>
           <div class="field" id="account-field"><label for="entry-account">Conta</label><select id="entry-account" name="account"><option>Conta principal</option><option>Conta reserva</option></select></div>
         </div>
+        <div class="field" id="entry-tags-field"><span class="field-label">Tags</span><div class="tag-options" id="entry-tag-options"></div></div>
         <div class="field" id="asset-field" hidden><label for="entry-asset">Ativo / classe</label><select id="entry-asset" name="asset"><option>Ações</option><option>Fundos imobiliários</option><option>Renda fixa</option><option>Cripto</option><option>Outros investimentos</option></select></div>
         <div class="modal-footer"><button type="button" class="secondary-button" id="cancel-modal">Cancelar</button><button type="submit" class="primary-button" id="submit-entry">Salvar lançamento</button></div>
       </form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="classification-modal-backdrop" role="presentation">
+    <section class="modal classification-modal" role="dialog" aria-modal="true" aria-labelledby="classification-modal-title">
+      <div class="modal-head"><div><h2 id="classification-modal-title">Categorias e tags</h2><p>Organize as opções usadas nos seus lançamentos.</p></div><button class="close-button" id="close-classification-modal" type="button" aria-label="Fechar">×</button></div>
+      <section class="classification-section" aria-labelledby="categories-title">
+        <h3 id="categories-title">Categorias</h3>
+        <form class="classification-form" id="category-form"><div class="field"><label for="new-category">Nova categoria</label><input id="new-category" maxlength="60" placeholder="Ex.: Educação" required></div><button class="primary-button" type="submit">Adicionar</button></form>
+        <div class="classification-list" id="category-list"></div>
+      </section>
+      <section class="classification-section" aria-labelledby="tags-title">
+        <h3 id="tags-title">Tags</h3>
+        <p>Tags são rótulos opcionais para agrupar lançamentos. Elas não alteram valores nem geram reembolsos automaticamente.</p>
+        <form class="classification-form" id="tag-form"><div class="field"><label for="new-tag">Nova tag</label><input id="new-tag" maxlength="40" placeholder="Ex.: Recorrente" required></div><button class="primary-button" type="submit">Adicionar</button></form>
+        <div class="classification-list" id="tag-list"></div>
+      </section>
+      <div class="modal-footer"><button type="button" class="secondary-button" id="done-classification">Concluir</button></div>
     </section>
   </div>
   <div class="modal-backdrop" id="user-modal-backdrop" role="presentation">

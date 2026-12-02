@@ -8,3 +8,6 @@ nexo.sqlite3
 *.sqlite3.backup
 
 vercel-deploy/
+.vercel
+.env*
+!.env.example

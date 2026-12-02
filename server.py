@@ -28,6 +28,32 @@ except ImportError:
 
 
 ROOT = Path(__file__).resolve().parent
+
+
+def load_environment_file(path):
+    if not path.is_file():
+        return
+    for line_number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), start=1):
+        entry = line.strip()
+        if not entry or entry.startswith("#"):
+            continue
+        if entry.startswith("export "):
+            entry = entry[len("export "):].strip()
+        name, separator, value = entry.partition("=")
+        name = name.strip()
+        if not separator or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
+            raise ValueError(f"Configuração inválida no arquivo {path.name}, linha {line_number}.")
+        if name in os.environ:
+            continue
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+            value = value[1:-1]
+        elif value.startswith(("'", '"')):
+            raise ValueError(f"Valor entre aspas não fechado no arquivo {path.name}, linha {line_number}.")
+        os.environ[name] = value
+
+
+load_environment_file(ROOT / ".env")
 DATABASE_PATH = Path(os.environ.get("NEXO_DB_PATH", ROOT / "nexo.sqlite3"))
 TURSO_DATABASE_URL = os.environ.get("TURSO_DATABASE_URL")
 TURSO_AUTH_TOKEN = os.environ.get("TURSO_AUTH_TOKEN")
@@ -48,6 +74,7 @@ MAX_IMPORT_SHEETS = 50
 MAX_IMPORT_CELL_CHARS = 1000
 MAX_IMPORT_TOTAL_CHARS = 5 * 1024 * 1024
 PASSWORD_ITERATIONS = 600_000
+DEFAULT_CATEGORIES = ["Alimentação", "Moradia", "Transporte", "Lazer", "Saúde", "Salário", "Outros"]
 EMAIL_PATTERN = re.compile(r"^[^@\s]{1,128}@[^@\s]{1,190}\.[^@\s]{2,64}$")
 LOGIN_FAILURES = {}
 
@@ -109,6 +136,8 @@ def empty_finance():
         "transactions": [],
         "budgets": [],
         "goals": [],
+        "categories": DEFAULT_CATEGORIES.copy(),
+        "tags": [],
         "balance": 0,
         "invested": 0,
         "invoiceBalance": 0,
@@ -554,10 +583,35 @@ def valid_finance(payload):
     transactions = payload.get("transactions")
     budgets = payload.get("budgets", [])
     goals = payload.get("goals", [])
-    if not all(isinstance(value, list) for value in (accounts, transactions, budgets, goals)):
-        raise ApiError(400, "Contas, movimentações, orçamentos e metas precisam ser listas.")
+    categories = payload.get("categories", DEFAULT_CATEGORIES)
+    tags = payload.get("tags", [])
+    if not all(isinstance(value, list) for value in (accounts, transactions, budgets, goals, categories, tags)):
+        raise ApiError(400, "Contas, movimentações, orçamentos, metas, categorias e tags precisam ser listas.")
     if len(accounts) > 500 or len(transactions) > 5000 or len(budgets) > 100 or len(goals) > 100:
         raise ApiError(413, "O perfil excede o limite de registros.")
+    if len(categories) > 100 or len(tags) > 100:
+        raise ApiError(413, "O perfil excede o limite de categorias ou tags.")
+
+    def clean_names(values, max_length, label):
+        names = []
+        seen = set()
+        for value in values:
+            if not isinstance(value, str):
+                raise ApiError(400, label + " inválida.")
+            name = value.strip()
+            normalized = name.casefold()
+            if not name or len(name) > max_length:
+                raise ApiError(400, label + " inválida.")
+            if normalized in seen:
+                raise ApiError(400, "Não é possível repetir " + label.lower() + ".")
+            seen.add(normalized)
+            names.append(name)
+        return names
+
+    clean_categories = clean_names(categories, 60, "Categoria")
+    clean_tags = clean_names(tags, 40, "Tag")
+    if not clean_categories:
+        raise ApiError(400, "Mantenha pelo menos uma categoria.")
 
     clean_accounts = []
     for account in accounts:
@@ -581,6 +635,10 @@ def valid_finance(payload):
         payment_method = str(item.get("paymentMethod") or "").strip()
         amount = item.get("amount")
         kind = item.get("type")
+        transaction_tags = item.get("tags", [])
+        if not isinstance(transaction_tags, list) or len(transaction_tags) > 20:
+            raise ApiError(400, "As tags da movimentação são inválidas.")
+        clean_transaction_tags = clean_names(transaction_tags, 40, "Tag da movimentação")
         if (not description or len(description) > 120 or len(category) > 80 or len(account) > 160 or
                 len(counterparty) > 120 or len(payment_method) > 80):
             raise ApiError(400, "Os dados da movimentação são inválidos.")
@@ -598,6 +656,7 @@ def valid_finance(payload):
             "date": date,
             "amount": float(amount),
             "type": kind,
+            "tags": clean_transaction_tags,
             "counterparty": counterparty,
             "paymentMethod": payment_method,
         })
@@ -658,6 +717,8 @@ def valid_finance(payload):
         "transactions": clean_transactions,
         "budgets": clean_budgets,
         "goals": clean_goals,
+        "categories": clean_categories,
+        "tags": clean_tags,
         **clean_totals,
         "onboardingDismissed": bool(payload.get("onboardingDismissed")),
         "sampleProfile": False,
@@ -1236,6 +1297,8 @@ def main():
     init_db()
     server = ThreadingHTTPServer((HOST, PORT), UsviHandler)
     server.daemon_threads = True
+    storage = "Turso remoto" if TURSO_DATABASE_URL else f"SQLite local ({DATABASE_PATH})"
+    print(f"Banco de dados: {storage}", flush=True)
     print(f"Usvi disponível em http://{HOST}:{PORT}", flush=True)
     try:
         server.serve_forever()

@@ -1,7 +1,8 @@
 
     (function () {
       "use strict";
-      let state = { accounts: [], transactions: [], budgets: [], goals: [], balance: 0, invested: 0, invoiceBalance: 0, onboardingDismissed: false, sampleProfile: false };
+      const DEFAULT_CATEGORIES = ["Alimentação", "Moradia", "Transporte", "Lazer", "Saúde", "Salário", "Outros"];
+      let state = { accounts: [], transactions: [], budgets: [], goals: [], categories: DEFAULT_CATEGORIES.slice(), tags: [], balance: 0, invested: 0, invoiceBalance: 0, onboardingDismissed: false, sampleProfile: false };
       let currentUser = null;
       let adminUsers = [];
       let recoveryRequests = [];
@@ -19,6 +20,15 @@
       let confirmationReturnFocus = null;
       let importPreviewData = null;
       const THEME_STORAGE_KEY = "usvi-theme";
+      const sampleFlowData = [
+        { label: "Jun", income: 51, expenses: 39 },
+        { label: "Jul", income: 65, expenses: 46 },
+        { label: "Ago", income: 55, expenses: 44 },
+        { label: "Set", income: 77, expenses: 57 },
+        { label: "Out", income: 68, expenses: 51 },
+        { label: "Nov", income: 88, expenses: 59 }
+      ];
+      const allocationColors = ["#27765e", "#8bb79c", "#d2a75f", "#cbd9ce", "#6f8fa4"];
 
       function setTheme(theme, persist) {
         const selectedTheme = theme === "dark" ? "dark" : "light";
@@ -164,6 +174,173 @@
         return JSON.parse(JSON.stringify(state));
       }
 
+      function uniqueNames(values) {
+        const names = [];
+        const seen = new Set();
+        values.forEach((value) => {
+          const name = String(value || "").trim();
+          const key = name.toLocaleLowerCase("pt-BR");
+          if (name && !seen.has(key)) {
+            seen.add(key);
+            names.push(name);
+          }
+        });
+        return names;
+      }
+
+      function availableCategories() {
+        return uniqueNames(state.categories.concat(
+          state.transactions.map((transaction) => transaction.category),
+          state.budgets.map((budget) => budget.category)
+        ));
+      }
+
+      function renderClassificationOptions() {
+        const categories = availableCategories();
+        [
+          ["entry-category", "Outros"],
+          ["budget-category", "Alimentação"],
+          ["import-default-category", "Outros"]
+        ].forEach(([id, fallback]) => {
+          const select = document.getElementById(id);
+          const selected = select.value;
+          select.replaceChildren();
+          categories.forEach((category) => {
+            const option = document.createElement("option");
+            option.value = category;
+            option.textContent = category;
+            select.appendChild(option);
+          });
+          select.value = categories.includes(selected) ? selected : categories.includes(fallback) ? fallback : categories[0];
+        });
+      }
+
+      function renderTagOptions(selectedTags) {
+        const container = document.getElementById("entry-tag-options");
+        const selected = selectedTags || Array.from(container.querySelectorAll("input:checked"), (input) => input.value);
+        container.replaceChildren();
+        state.tags.forEach((tag) => {
+          const label = document.createElement("label");
+          label.className = "tag-option";
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.name = "tags";
+          checkbox.value = tag;
+          checkbox.checked = selected.includes(tag);
+          const text = document.createElement("span");
+          text.textContent = tag;
+          label.append(checkbox, text);
+          container.appendChild(label);
+        });
+        container.hidden = state.tags.length === 0;
+        document.getElementById("entry-tags-field").hidden = state.tags.length === 0;
+      }
+
+      function renderClassificationManager() {
+        const renderList = (type, items, listId) => {
+          const list = document.getElementById(listId);
+          list.replaceChildren();
+          if (!items.length) {
+            const empty = document.createElement("div");
+            empty.className = "empty-note";
+            empty.textContent = type === "category" ? "Nenhuma categoria cadastrada." : "Nenhuma tag cadastrada.";
+            list.appendChild(empty);
+            return;
+          }
+          items.forEach((name) => {
+            const inUse = type === "category"
+              ? state.transactions.some((transaction) => transaction.category === name) ||
+                state.budgets.some((budget) => budget.category === name)
+              : state.transactions.some((transaction) => (transaction.tags || []).includes(name));
+            const row = document.createElement("div");
+            row.className = "classification-row";
+            const label = document.createElement("div");
+            const title = document.createElement("strong");
+            title.textContent = name;
+            label.appendChild(title);
+            if (inUse) {
+              const note = document.createElement("small");
+              note.textContent = "Em uso";
+              label.appendChild(note);
+            }
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "secondary-button";
+            remove.textContent = "Remover";
+            remove.disabled = inUse || type === "category" && items.length === 1;
+            remove.dataset.classificationDelete = type;
+            remove.dataset.classificationName = name;
+            remove.setAttribute("aria-label", "Remover " + name);
+            if (type === "category" && items.length === 1) remove.title = "Mantenha pelo menos uma categoria.";
+            row.append(label, remove);
+            list.appendChild(row);
+          });
+        };
+        renderList("category", state.categories, "category-list");
+        renderList("tag", state.tags, "tag-list");
+      }
+
+      function openClassificationModal() {
+        renderClassificationOptions();
+        renderTagOptions();
+        renderClassificationManager();
+        document.getElementById("classification-modal-backdrop").classList.add("open");
+        document.getElementById("new-category").focus();
+      }
+
+      function closeClassificationModal() {
+        document.getElementById("classification-modal-backdrop").classList.remove("open");
+      }
+
+      async function addClassification(type, value) {
+        const name = value.trim();
+        const maxLength = type === "category" ? 60 : 40;
+        const items = type === "category" ? state.categories : state.tags;
+        if (!name || name.length > maxLength) {
+          showToast("Informe um nome válido com até " + maxLength + " caracteres.");
+          return false;
+        }
+        if (items.some((item) => item.toLocaleLowerCase("pt-BR") === name.toLocaleLowerCase("pt-BR"))) {
+          showToast("Já existe uma " + (type === "category" ? "categoria" : "tag") + " com esse nome.");
+          return false;
+        }
+        if (items.length >= 100) {
+          showToast("O limite de " + (type === "category" ? "categorias" : "tags") + " foi atingido.");
+          return false;
+        }
+        const previous = cloneFinance();
+        items.push(name);
+        if (!await saveState(previous)) return false;
+        renderClassificationOptions();
+        renderTagOptions();
+        renderClassificationManager();
+        showToast((type === "category" ? "Categoria" : "Tag") + " adicionada.");
+        return true;
+      }
+
+      async function removeClassification(type, name) {
+        if (type === "category" && state.categories.length === 1) {
+          showToast("Mantenha pelo menos uma categoria.");
+          return;
+        }
+        const inUse = type === "category"
+          ? state.transactions.some((transaction) => transaction.category === name) ||
+            state.budgets.some((budget) => budget.category === name)
+          : state.transactions.some((transaction) => (transaction.tags || []).includes(name));
+        if (inUse) {
+          showToast("Não é possível remover este item enquanto estiver em uso.");
+          return;
+        }
+        const previous = cloneFinance();
+        if (type === "category") state.categories = state.categories.filter((item) => item !== name);
+        else state.tags = state.tags.filter((item) => item !== name);
+        if (!await saveState(previous)) return;
+        renderClassificationOptions();
+        renderTagOptions();
+        renderClassificationManager();
+        showToast((type === "category" ? "Categoria" : "Tag") + " removida.");
+      }
+
       async function refreshAdminData() {
         if (!currentUser || currentUser.role !== "admin") return;
         const usersResponse = await apiRequest("/api/admin/users");
@@ -182,6 +359,8 @@
           transactions: [],
           budgets: [],
           goals: [],
+          categories: DEFAULT_CATEGORIES.slice(),
+          tags: [],
           balance: 0,
           invested: 0,
           invoiceBalance: 0,
@@ -350,7 +529,8 @@
             const details = [
               item.type === "contribution" ? "Aporte · não é despesa de consumo" : item.type === "income" ? "Entrada" : "Saída",
               item.counterparty ? "Quem: " + escapeHtml(item.counterparty) : "",
-              item.paymentMethod ? "Pagamento: " + escapeHtml(item.paymentMethod) : ""
+              item.paymentMethod ? "Pagamento: " + escapeHtml(item.paymentMethod) : "",
+              item.tags && item.tags.length ? "Tags: " + item.tags.map(escapeHtml).join(", ") : ""
             ].filter(Boolean).join(" · ");
             return "<tr><td><div class=\"transaction-name\"><span class=\"transaction-icon\">" + icon + "</span><span>" + description + "<small class=\"transaction-sub\">" + details + "</small></span></div></td><td><span class=\"category-pill\">" + escapeHtml(item.category) + "</span></td><td>" + displayDate(escapeHtml(item.date)) + "</td><td>" + escapeHtml(item.account || "Carteira") + "</td><td class=\"amount " + signClass + "\">" + (item.amount > 0 ? "+ " : "− ") + money(Math.abs(item.amount)) + "</td><td class=\"transaction-actions-cell\"><div class=\"transaction-actions\"><button type=\"button\" class=\"secondary-button\" data-transaction-action=\"edit\" data-transaction-id=\"" + transactionId + "\" aria-label=\"Editar movimentação " + description + "\">Editar</button><button type=\"button\" class=\"secondary-button\" data-transaction-action=\"delete\" data-transaction-id=\"" + transactionId + "\" aria-label=\"Excluir movimentação " + description + "\">Excluir</button></div></td></tr>";
           }).join("") + "</tbody></table>";
@@ -446,10 +626,142 @@
         document.getElementById("monthly-transactions-title").textContent = "Movimentações de " + formattedMonth;
         document.getElementById("monthly-transactions-caption").textContent =
           monthTransactions.length + (monthTransactions.length === 1 ? " movimentação no período" : " movimentações no período");
-        document.getElementById("empty-flow-note").textContent = monthTransactions.length
-          ? monthTransactions.length + (monthTransactions.length === 1 ? " movimentação registrada neste mês." : " movimentações registradas neste mês.")
-          : "Nenhuma movimentação registrada neste mês.";
+        renderMonthlyFlowChart();
         renderTransactions("recent-transactions", undefined, selectedMonth);
+      }
+
+      function renderMonthlyFlowChart() {
+        const chart = document.getElementById("monthly-flow-chart");
+        const emptyNote = document.getElementById("empty-flow-chart-note");
+        let months;
+
+        if (state.sampleProfile) {
+          months = sampleFlowData;
+        } else {
+          const parts = selectedMonth.split("-").map(Number);
+          months = [];
+          for (let offset = 5; offset >= 0; offset -= 1) {
+            const date = new Date(parts[0], parts[1] - 1 - offset, 1);
+            const monthKey = date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
+            const transactions = state.transactions.filter((item) => String(item.date).slice(0, 7) === monthKey);
+            const shortMonth = new Intl.DateTimeFormat("pt-BR", { month: "short" }).format(date).replace(".", "");
+            months.push({
+              label: shortMonth.charAt(0).toLocaleUpperCase("pt-BR") + shortMonth.slice(1),
+              income: transactions.reduce((total, item) =>
+                total + (item.type === "income" ? Math.abs(Number(item.amount) || 0) : 0), 0),
+              expenses: transactions.reduce((total, item) =>
+                total + (item.type === "expense" ? Math.abs(Number(item.amount) || 0) : 0), 0)
+            });
+          }
+        }
+
+        const maximum = state.sampleProfile
+          ? 100
+          : Math.max(0, ...months.map((month) => Math.max(month.income, month.expenses)));
+        const hasFlow = months.some((month) => month.income > 0 || month.expenses > 0);
+        chart.replaceChildren();
+        chart.hidden = !hasFlow;
+        emptyNote.hidden = hasFlow;
+        emptyNote.textContent = "Não há receitas ou despesas nos seis meses selecionados.";
+        chart.setAttribute("aria-label", state.sampleProfile
+          ? "Gráfico de fluxo mensal demonstrativo"
+          : "Gráfico de fluxo mensal dos seis meses até " + monthLabel(selectedMonth));
+
+        if (!hasFlow) return;
+        months.forEach((month, index) => {
+          const group = document.createElement("div");
+          group.className = "bar-group" + (index === months.length - 1 ? " current" : "");
+          const incomeLabel = state.sampleProfile ? month.income + "%" : money(month.income);
+          const expenseLabel = state.sampleProfile ? month.expenses + "%" : money(month.expenses);
+          group.setAttribute("aria-label", month.label + ": entradas " + incomeLabel + ", saídas " + expenseLabel);
+
+          [["in", month.income, "Entradas"], ["out", month.expenses, "Saídas"]].forEach(([type, value, label]) => {
+            const bar = document.createElement("i");
+            bar.className = "bar " + type;
+            bar.style.height = maximum ? (value / maximum * 100) + "%" : "0";
+            bar.title = label + ": " + (state.sampleProfile ? value + "%" : money(value));
+            if (!value) bar.hidden = true;
+            group.appendChild(bar);
+          });
+
+          const monthLabelElement = document.createElement("span");
+          monthLabelElement.className = "bar-label";
+          monthLabelElement.textContent = month.label;
+          group.appendChild(monthLabelElement);
+          chart.appendChild(group);
+        });
+      }
+
+      function compactMoney(amount) {
+        if (amount < 1000) return money(amount);
+        return "R$ " + (amount / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "k";
+      }
+
+      function renderAllocationChart() {
+        const chart = document.getElementById("allocation-donut");
+        const list = document.getElementById("allocation-list");
+        const chartBody = chart.closest(".allocation-body");
+        const emptyNote = document.getElementById("empty-allocation-chart-note");
+        const sampleAllocations = [
+          { category: "Ações", amount: 43 },
+          { category: "Renda fixa", amount: 26 },
+          { category: "FIIs", amount: 17 },
+          { category: "Outros", amount: 14 }
+        ];
+        const allocationTotals = new Map();
+
+        if (!state.sampleProfile) {
+          state.transactions.forEach((item) => {
+            if (item.type !== "contribution") return;
+            const amount = Math.abs(Number(item.amount) || 0);
+            if (!amount) return;
+            const category = String(item.category || "").trim() || "Outros investimentos";
+            allocationTotals.set(category, (allocationTotals.get(category) || 0) + amount);
+          });
+        }
+
+        const allocations = state.sampleProfile
+          ? sampleAllocations
+          : Array.from(allocationTotals, ([category, amount]) => ({ category, amount }))
+            .sort((left, right) => right.amount - left.amount);
+        const total = allocations.reduce((sum, item) => sum + item.amount, 0);
+        chartBody.hidden = total <= 0;
+        emptyNote.hidden = total > 0;
+        emptyNote.textContent = "Ainda não há aportes detalhados para mostrar neste perfil.";
+        if (total <= 0) return;
+
+        let stop = 0;
+        const segments = allocations.map((item, index) => {
+          const percentage = item.amount / total * 100;
+          const nextStop = stop + percentage;
+          const color = allocationColors[index % allocationColors.length];
+          const segment = { category: item.category, percentage, color, start: stop, end: nextStop };
+          stop = nextStop;
+          return segment;
+        });
+        chart.style.background = "conic-gradient(" + segments.map((segment) =>
+          segment.color + " " + segment.start + "% " + segment.end + "%"
+        ).join(", ") + ")";
+        chart.setAttribute("aria-label", "Alocação: " + segments.map((segment) =>
+          segment.category + " " + Math.round(segment.percentage) + "%"
+        ).join(", "));
+        chart.querySelector(".donut-label strong").textContent = state.sampleProfile ? "R$ 38,4k" : compactMoney(state.invested);
+        list.replaceChildren();
+        segments.forEach((segment) => {
+          const row = document.createElement("div");
+          row.className = "allocation-row";
+          const name = document.createElement("span");
+          name.className = "allocation-name";
+          const dot = document.createElement("i");
+          dot.className = "asset-dot";
+          dot.style.background = segment.color;
+          name.appendChild(dot);
+          name.appendChild(document.createTextNode(segment.category));
+          const percentage = document.createElement("strong");
+          percentage.textContent = Math.round(segment.percentage) + "%";
+          row.append(name, percentage);
+          list.appendChild(row);
+        });
       }
 
       function renderStats() {
@@ -466,13 +778,15 @@
           : state.invested > 0 ? "Aportes registrados; ativos individuais não informados." : "Nenhum aporte registrado.";
         document.getElementById("invoice-stat").hidden = !state.sampleProfile && state.invoiceBalance <= 0;
         document.getElementById("monthly-flow-summary").textContent = "Posição atual consolidada";
-        document.getElementById("sample-flow-panel").hidden = !state.sampleProfile;
-        document.getElementById("empty-flow-panel").hidden = state.sampleProfile;
-        document.getElementById("sample-allocation-panel").hidden = !state.sampleProfile;
-        document.getElementById("empty-allocation-panel").hidden = state.sampleProfile;
-        document.getElementById("empty-allocation-note").textContent = state.invested > 0
+        const hasContributionData = state.transactions.some((item) =>
+          item.type === "contribution" && Math.abs(Number(item.amount) || 0) > 0);
+        const hasInvestmentData = state.sampleProfile || state.invested > 0 || hasContributionData;
+        document.getElementById("sample-allocation-panel").hidden = !hasInvestmentData;
+        document.getElementById("empty-allocation-panel").hidden = hasInvestmentData;
+        document.getElementById("empty-allocation-note").textContent = hasInvestmentData
           ? "Este perfil tem aportes registrados; a lista de ativos ainda não foi configurada."
           : "Ainda não há investimentos neste perfil.";
+        renderAllocationChart();
         document.getElementById("invoice-panel").hidden = !state.sampleProfile && state.invoiceBalance <= 0;
         document.getElementById("empty-invoice-panel").hidden = state.sampleProfile || state.invoiceBalance > 0;
         document.getElementById("sample-return-stat").hidden = !state.sampleProfile;
@@ -695,6 +1009,9 @@
         renderProfile();
         renderMonthOptions();
         renderTransactionMonthOptions();
+        renderClassificationOptions();
+        renderTagOptions();
+        renderClassificationManager();
         renderStats();
         renderNotifications();
         renderAccounts();
@@ -855,6 +1172,7 @@
         const account = type === "account";
         document.getElementById("asset-field").hidden = !contribution;
         document.getElementById("category-field").hidden = contribution || account;
+        document.getElementById("entry-tags-field").hidden = account || state.tags.length === 0;
         document.getElementById("account-field").hidden = account;
         document.getElementById("date-field").hidden = account;
         document.getElementById("entry-date").required = !account;
@@ -920,6 +1238,7 @@
         } else {
           document.getElementById("entry-category").value = transaction.category;
         }
+        renderTagOptions(transaction.tags || []);
         document.getElementById("entry-description").focus();
       }
 
@@ -1556,6 +1875,7 @@
         const userAction = event.target.closest("[data-user-action]");
         const recoveryAction = event.target.closest("[data-recovery-approve]");
         const planningAction = event.target.closest("[data-planning-action]");
+        const classificationAction = event.target.closest("[data-classification-delete]");
         const dialogViewButton = event.target.closest("[data-dialog-view]");
         const authModeButton = event.target.closest("[data-auth-mode]");
         if (dialogViewButton) {
@@ -1588,6 +1908,10 @@
           if (action === "delete-goal") deleteGoal(id);
           return;
         }
+        if (classificationAction) {
+          removeClassification(classificationAction.dataset.classificationDelete, classificationAction.dataset.classificationName);
+          return;
+        }
         if (transactionAction) {
           if (transactionAction.dataset.transactionAction === "edit") openTransactionModal(transactionAction.dataset.transactionId);
           if (transactionAction.dataset.transactionAction === "delete") deleteTransaction(transactionAction.dataset.transactionId);
@@ -1609,6 +1933,27 @@
       });
 
       document.getElementById("top-add").addEventListener("click", () => openModal("expense"));
+      document.getElementById("close-classification-modal").addEventListener("click", closeClassificationModal);
+      document.getElementById("done-classification").addEventListener("click", closeClassificationModal);
+      document.getElementById("classification-modal-backdrop").addEventListener("click", (event) => {
+        if (event.target.id === "classification-modal-backdrop") closeClassificationModal();
+      });
+      document.getElementById("category-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const input = document.getElementById("new-category");
+        if (await addClassification("category", input.value)) {
+          input.value = "";
+          input.focus();
+        }
+      });
+      document.getElementById("tag-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const input = document.getElementById("new-tag");
+        if (await addClassification("tag", input.value)) {
+          input.value = "";
+          input.focus();
+        }
+      });
       document.getElementById("help-button").addEventListener("click", openHelpModal);
       document.getElementById("notifications-button").addEventListener("click", openNotificationsModal);
       document.getElementById("close-help-modal").addEventListener("click", closeHelpModal);
@@ -1637,7 +1982,7 @@
         currentUser = null;
         adminUsers = [];
         recoveryRequests = [];
-        state = { accounts: [], transactions: [], budgets: [], goals: [], balance: 0, invested: 0, invoiceBalance: 0, onboardingDismissed: false, sampleProfile: false };
+        state = { accounts: [], transactions: [], budgets: [], goals: [], categories: DEFAULT_CATEGORIES.slice(), tags: [], balance: 0, invested: 0, invoiceBalance: 0, onboardingDismissed: false, sampleProfile: false };
         document.querySelectorAll(".auth-form").forEach((form) => form.reset());
         document.getElementById("admin-code-result").hidden = true;
         document.getElementById("admin-code").textContent = "";
@@ -1834,6 +2179,7 @@
           date: document.getElementById("entry-date").value,
           amount: entryType === "income" ? amount : -amount,
           type: entryType,
+          tags: entryType === "account" ? [] : Array.from(document.querySelectorAll('#entry-tag-options input[name="tags"]:checked'), (input) => input.value),
           counterparty: previousTransaction ? previousTransaction.counterparty || "" : "",
           paymentMethod: previousTransaction ? previousTransaction.paymentMethod || "" : ""
         };
@@ -1955,7 +2301,7 @@
         window.print();
       });
       document.getElementById("pay-invoice").addEventListener("click", () => showToast("Pagamento de fatura: conecte uma conta para continuar."));
-      document.getElementById("manage-categories").addEventListener("click", () => showToast("Categorias padrão prontas para personalizar."));
+      document.getElementById("manage-categories").addEventListener("click", openClassificationModal);
       document.getElementById("theme-toggle").addEventListener("click", () => {
         const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
         const saved = setTheme(nextTheme, true);
@@ -1968,7 +2314,7 @@
       document.getElementById("clear-data").addEventListener("click", async () => {
         if (!await confirmAction("Limpar dados", "Limpar todos os dados financeiros desta conta? Esta ação não pode ser desfeita.", "Limpar dados")) return;
         const previous = cloneFinance();
-        state = { accounts: [], transactions: [], budgets: [], goals: [], balance: 0, invested: 0, invoiceBalance: 0, onboardingDismissed: false, sampleProfile: false };
+        state = { accounts: [], transactions: [], budgets: [], goals: [], categories: DEFAULT_CATEGORIES.slice(), tags: [], balance: 0, invested: 0, invoiceBalance: 0, onboardingDismissed: false, sampleProfile: false };
         if (!await saveState(previous)) return;
         renderApplication();
         showToast("Dados financeiros desta conta foram removidos.");
