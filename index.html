@@ -59,9 +59,9 @@
       <button class="nav-item" data-view="transactions"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h15m0 0-4-4m4 4-4 4M20 17H5m0 0 4-4m-4 4 4 4"></path></svg></span><span>Extrato</span></button>
       <button class="nav-item" data-view="accounts"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 9h18m-5 5h2"></path></svg></span><span>Contas e cartões</span></button>
       <button class="nav-item" data-view="budget"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span><span>Orçamento e metas</span></button>
+      <button class="nav-item" data-view="tags"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m20 13-7 7-9-9V4h7z"></path><circle cx="8" cy="8" r="1"></circle></svg></span><span>Controle por tags</span></button>
       <div class="nav-label">Patrimônio</div>
       <button class="nav-item" data-view="portfolio"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16m-14-4 4-4 3 2 5-6"></path></svg></span><span>Carteira de ativos</span></button>
-      <button class="nav-item" data-view="performance"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18 10 12l4 4 6-9m0 0h-5m5 0v5"></path></svg></span><span>Proventos e rentabilidade</span></button>
       <div class="nav-label">Preferências</div>
       <button class="nav-item" data-view="settings"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h8m4 0h6M3 18h2m4 0h12"></path><circle cx="9" cy="6" r="2"></circle><circle cx="13" cy="12" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg></span><span>Configurações</span></button>
       <div class="sidebar-bottom">
@@ -82,6 +82,13 @@
         <div class="breadcrumb"><span id="crumb-group">Visão geral</span> <span aria-hidden="true">/</span> <strong id="crumb-current">Resumo</strong></div>
         <div class="top-actions">
           <button class="icon-button" id="help-button" type="button" aria-label="Ajuda" aria-haspopup="dialog" aria-controls="help-modal-backdrop" title="Ajuda">?</button>
+          <button class="icon-button" id="theme-toggle-shortcut" type="button" aria-label="Ativar modo escuro" aria-pressed="false" title="Ativar modo escuro">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path class="theme-moon-icon" d="M20.98 13.36A9 9 0 0 1 10.64 3.02 9 9 0 1 0 20.98 13.36Z"></path>
+              <circle class="theme-sun-icon" cx="12" cy="12" r="4"></circle>
+              <path class="theme-sun-icon" d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+            </svg>
+          </button>
           <button class="icon-button" id="notifications-button" type="button" aria-label="Notificações" aria-haspopup="dialog" aria-controls="notifications-modal-backdrop" title="Notificações"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg><span class="notification-count" id="notification-count" aria-hidden="true" hidden></span></button>
           <button class="primary-button" id="top-add" type="button" aria-label="Novo lançamento"><span id="top-add-icon" aria-hidden="true">+</span><span class="top-add-label">Novo lançamento</span></button>
         </div>
@@ -99,7 +106,7 @@
         <div class="stat-grid">
           <article class="stat-card"><div class="stat-top"><span>Saldo em contas</span><span class="stat-symbol">▤</span></div><strong class="stat-value" id="balance-value">R$ 12.480,00</strong><span class="stat-foot" id="monthly-flow-summary"><span class="positive">+ R$ 1.240,00</span> neste mês</span></article>
           <article class="stat-card" id="invoice-stat"><div class="stat-top"><span>Fatura atual</span><span class="stat-symbol stat-symbol-invoice">▣</span></div><strong class="stat-value" id="invoice-value">R$ 2.340,50</strong><span class="stat-foot">Vence em <strong>10 dez</strong> · Cartão principal</span></article>
-          <article class="stat-card"><div class="stat-top"><span>Total investido</span><span class="stat-symbol stat-symbol-invested">◈</span></div><strong class="stat-value" id="invested-value">R$ 38.450,00</strong><span class="stat-foot" id="investment-return-foot">Rentabilidade ainda não calculada: não há histórico de cotações.</span></article>
+          <article class="stat-card"><div class="stat-top"><span>Saldo líquido de aportes</span><span class="stat-symbol stat-symbol-invested">◈</span></div><strong class="stat-value" id="invested-value">R$ 38.450,00</strong><span class="stat-foot" id="investment-return-foot">Aportes menos retiradas; valor de mercado não acompanhado.</span></article>
           <article class="stat-card"><div class="stat-top"><span>Patrimônio líquido</span><span class="stat-symbol">✧</span></div><strong class="stat-value" id="networth-value">R$ 48.589,50</strong><span class="stat-foot">Contas + investimentos − faturas</span></article>
         </div>
         <section class="panel monthly-summary-panel" aria-live="polite">
@@ -107,14 +114,14 @@
           <div class="monthly-summary-grid">
             <article class="monthly-summary-item"><span>Receitas</span><strong id="monthly-income-value" class="monthly-summary-value positive">R$ 0,00</strong></article>
             <article class="monthly-summary-item"><span>Despesas</span><strong id="monthly-expense-value" class="monthly-summary-value negative">R$ 0,00</strong></article>
-            <article class="monthly-summary-item"><span>Aportes</span><strong id="monthly-contribution-value" class="monthly-summary-value">R$ 0,00</strong></article>
+            <article class="monthly-summary-item"><span>Aportes líquidos</span><strong id="monthly-contribution-value" class="monthly-summary-value">R$ 0,00</strong></article>
             <article class="monthly-summary-item"><span>Variação do caixa</span><strong id="monthly-cash-change-value" class="monthly-summary-value">R$ 0,00</strong></article>
           </div>
         </section>
         <div class="content-grid">
           <section class="panel" id="monthly-flow-panel">
             <div class="panel-heading"><div><h2>Fluxo mensal</h2><p>Entradas e saídas ao longo do tempo</p></div><button class="text-link" data-view-link="transactions">Ver extrato →</button></div>
-            <div class="chart-legend"><span><i class="legend-dot" style="background:#27765e"></i>Entradas</span><span><i class="legend-dot" style="background:#d98778"></i>Saídas</span></div>
+            <div class="chart-legend"><span><i class="legend-dot" style="background:#27765e"></i>Entradas (incl. retiradas)</span><span><i class="legend-dot" style="background:#d98778"></i>Despesas</span></div>
             <div class="chart-wrap"><div class="bars" id="monthly-flow-chart" aria-label="Gráfico de fluxo mensal">
               <div class="bar-group"><i class="bar in" style="height:51%"></i><i class="bar out" style="height:39%"></i><span class="bar-label">Jun</span></div>
               <div class="bar-group"><i class="bar in" style="height:65%"></i><i class="bar out" style="height:46%"></i><span class="bar-label">Jul</span></div>
@@ -157,14 +164,9 @@
       </section>
 
       <section class="view" id="view-accounts">
-        <div class="page-heading"><div><p class="eyebrow">Dia a dia</p><h1>Contas e cartões</h1><p class="subtitle">Acompanhe seus saldos, limites e faturas.</p></div><button class="primary-button" data-open-modal="account">＋ Adicionar conta</button></div>
-        <div class="page-grid" id="account-list">
-          <article class="mini-card"><span>Conta corrente · Principal</span><strong id="account-balance">R$ 8.920,00</strong><small>Banco do Brasil · Atualizado hoje</small></article>
-          <article class="mini-card"><span>Conta digital · Reserva</span><strong>R$ 3.560,00</strong><small>Nubank · Atualizado hoje</small></article>
-          <article class="mini-card"><span>Cartão de crédito · Visa</span><strong>R$ 2.340,50</strong><small>Fatura fecha em 04 dez · Limite R$ 8.000</small><div class="progress"><i style="width:29%;background:#d29d4c"></i></div></article>
-        </div>
-        <section class="panel page-panel" id="invoice-panel"><div class="panel-heading"><div><h2>Fatura em aberto</h2><p>Próximo vencimento: 10 de dezembro</p></div><button class="secondary-button" id="pay-invoice">Pagar fatura</button></div><div class="mini-card" style="margin-top:15px"><span>Cartão principal</span><strong>R$ 2.340,50</strong><small>29% do limite utilizado</small><div class="progress"><i style="width:29%;background:#d29d4c"></i></div></div></section>
-        <section class="panel page-panel" id="empty-invoice-panel" hidden><div class="panel-heading"><div><h2>Cartões e faturas</h2><p>Este perfil ainda não tem cartões cadastrados.</p></div></div></section>
+        <div class="page-heading"><div><p class="eyebrow">Dia a dia</p><h1>Contas e cartões</h1><p class="subtitle">Acompanhe seus saldos, limites e faturas.</p></div><div class="page-heading-actions"><button class="secondary-button" data-open-modal="account">＋ Adicionar conta</button><button class="primary-button" id="add-credit-card" type="button">＋ Adicionar cartão</button></div></div>
+        <section class="panel page-panel"><div class="panel-heading"><div><h2>Contas</h2><p>Saldos disponíveis neste perfil.</p></div></div><div class="page-grid" id="account-list"></div></section>
+        <section class="panel page-panel"><div class="panel-heading"><div><h2>Cartões de crédito</h2><p>Escolha entre registrar compras e calcular faturas automaticamente ou informar o total manualmente.</p></div></div><div class="page-grid" id="card-list"></div></section>
       </section>
 
       <section class="view" id="view-budget">
@@ -173,14 +175,35 @@
         <section class="panel page-panel"><div class="panel-heading"><div><h2>Metas de economia</h2><p>Acompanhe o valor guardado, o objetivo e o prazo de cada plano.</p></div></div><div class="goal-list" id="goal-list"></div></section>
       </section>
 
+      <section class="view" id="view-tags">
+        <div class="page-heading"><div><p class="eyebrow">Dia a dia</p><h1>Controle por tags</h1><p class="subtitle">Acompanhe despesas e receitas por categoria e por tag.</p></div><button class="primary-button" id="new-tag-entry" type="button">＋ Nova despesa</button></div>
+        <section class="panel page-panel">
+          <div class="panel-heading"><div><h2 id="tag-budget-title">Gastos por tags</h2><p id="tag-budget-description">Compare os gastos do mês com o limite geral e os limites de cada tag.</p></div><div class="page-heading-actions"><button class="secondary-button" id="manage-budget-tags" type="button">Gerenciar tags</button><button class="secondary-button" id="set-monthly-expense-limit" type="button">Definir limite mensal</button><button class="primary-button" id="new-tag-budget" type="button">＋ Limite por tag</button></div></div>
+          <div class="tag-budget-toolbar">
+            <div class="tag-budget-switch" role="tablist" aria-label="Tipo de movimentação">
+              <button type="button" class="selected" data-tag-budget-type="expense" role="tab" aria-selected="true">Gastos</button>
+              <button type="button" data-tag-budget-type="income" role="tab" aria-selected="false">Receitas</button>
+            </div>
+            <div class="field"><label for="tag-budget-month">Mês</label><select id="tag-budget-month"></select></div>
+          </div>
+          <div id="monthly-expense-limit-card"></div>
+          <div class="tag-budget-summary" id="tag-budget-summary"></div>
+        </section>
+        <section class="panel page-panel category-breakdown-panel">
+          <div class="panel-heading"><div><h2 id="category-breakdown-title">Despesas por categoria</h2><p id="category-breakdown-caption">Valores do mês selecionado.</p></div></div>
+          <div class="category-breakdown-total"><span id="category-breakdown-total-label">Total de despesas</span><strong id="category-breakdown-total">R$ 0,00</strong></div>
+          <div class="category-breakdown-list expense-breakdown" id="category-breakdown-list"></div>
+        </section>
+        <section class="panel page-panel"><div class="panel-heading"><div><h2 id="tag-flow-title">Fluxo diário de gastos</h2><p id="tag-flow-caption">Acumulado diário comparado ao mês anterior.</p></div></div><div id="tag-flow-chart" class="tag-flow-chart"></div></section>
+        <section class="panel page-panel"><div class="panel-heading"><div><h2 id="tag-ranking-title">Gastos por tag</h2><p>Valores do mês selecionado e limites definidos para cada tag.</p></div></div><div class="tag-budget-grid" id="tag-budget-list"></div><p class="tag-budget-note" id="tag-budget-note">Uma movimentação com várias tags aparece em cada tag; por isso, a soma do ranking pode superar o total geral. O total geral considera cada despesa uma única vez.</p></section>
+      </section>
+
       <section class="view" id="view-portfolio">
-        <div class="page-heading"><div><p class="eyebrow">Patrimônio</p><h1>Carteira de ativos</h1><p class="subtitle">Invista com clareza e acompanhe seu patrimônio.</p></div><button class="primary-button" data-open-modal="contribution">＋ Registrar aporte</button></div>
-        <div class="stat-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-          <article class="stat-card"><div class="stat-top"><span>Patrimônio investido</span><span class="stat-symbol">◈</span></div><strong class="stat-value" id="portfolio-total">R$ 38.450,00</strong><span class="stat-foot" id="portfolio-asset-count">Aportes registrados; ativos individuais não informados.</span></article>
-          <article class="stat-card" id="sample-return-stat"><div class="stat-top"><span>Rentabilidade</span><span class="stat-symbol">↗</span></div><strong class="stat-value positive">+ 8,4%</strong><span class="stat-foot">No acumulado do ano</span></article>
-          <article class="stat-card" id="sample-dividend-stat"><div class="stat-top"><span>Proventos no ano</span><span class="stat-symbol">↓</span></div><strong class="stat-value">R$ 1.248,60</strong><span class="stat-foot">+ 12,3% em relação ao ano passado</span></article>
+        <div class="page-heading"><div><p class="eyebrow">Patrimônio</p><h1>Carteira de ativos</h1><p class="subtitle">Invista com clareza e acompanhe seu patrimônio.</p></div><div class="page-heading-actions"><button class="secondary-button" data-open-modal="withdrawal">Retirar</button><button class="primary-button" data-open-modal="contribution">＋ Registrar aporte</button></div></div>
+        <div class="stat-grid" style="grid-template-columns:minmax(220px,360px)">
+          <article class="stat-card"><div class="stat-top"><span>Saldo líquido de aportes</span><span class="stat-symbol">◈</span></div><strong class="stat-value" id="portfolio-total">R$ 38.450,00</strong><span class="stat-foot" id="portfolio-asset-count">Aportes registrados; ativos individuais não informados.</span></article>
         </div>
-        <section class="panel page-panel" id="sample-assets-panel"><div class="panel-heading"><div><h2>Seus ativos</h2><p>Posição atual da carteira</p></div><button class="text-link" data-view-link="performance">Ver proventos →</button></div>
+        <section class="panel page-panel" id="sample-assets-panel"><div class="panel-heading"><div><h2>Seus ativos</h2><p>Posição atual da carteira</p></div></div>
           <div class="table-wrap"><table><thead><tr><th>Ativo</th><th>Classe</th><th>Quantidade</th><th>Preço médio</th><th style="text-align:right">Valor atual</th></tr></thead><tbody>
             <tr><td><strong>ITSA4</strong><span class="transaction-sub">Itaúsa</span></td><td>Ações</td><td>320</td><td>R$ 9,84</td><td class="amount">R$ 3.840,00</td></tr>
             <tr><td><strong>HGLG11</strong><span class="transaction-sub">CSHG Logística</span></td><td>FII</td><td>18</td><td>R$ 158,20</td><td class="amount">R$ 2.970,00</td></tr>
@@ -188,24 +211,11 @@
             <tr><td><strong>BTC</strong><span class="transaction-sub">Bitcoin</span></td><td>Cripto</td><td>0,021</td><td>R$ 312.400</td><td class="amount">R$ 6.560,40</td></tr>
           </tbody></table></div>
         </section>
-        <section class="panel page-panel" id="empty-assets-panel" hidden><div class="panel-heading"><div><h2>Seus ativos</h2><p>Registre aportes e acompanhe sua carteira neste perfil.</p></div></div><div class="empty-note">Ainda não há ativos cadastrados neste perfil.</div></section>
-      </section>
-
-      <section class="view" id="view-performance">
-        <div class="page-heading"><div><p class="eyebrow">Patrimônio</p><h1>Proventos e rentabilidade</h1><p class="subtitle">Acompanhe os frutos dos seus investimentos ao longo do tempo.</p></div><select class="period-select" aria-label="Período"><option>Este ano</option><option>Últimos 12 meses</option></select></div>
-        <div class="stat-grid" id="sample-performance-stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-          <article class="stat-card"><div class="stat-top"><span>Proventos recebidos</span><span class="stat-symbol">↓</span></div><strong class="stat-value">R$ 1.248,60</strong><span class="stat-foot">Em 2026</span></article>
-          <article class="stat-card"><div class="stat-top"><span>Rentabilidade total</span><span class="stat-symbol">↗</span></div><strong class="stat-value positive">+ 8,4%</strong><span class="stat-foot">vs. CDI: + 2,1 p.p.</span></article>
-          <article class="stat-card"><div class="stat-top"><span>Próximos proventos</span><span class="stat-symbol">◷</span></div><strong class="stat-value">R$ 86,40</strong><span class="stat-foot">Estimativa para dezembro</span></article>
-        </div>
-        <section class="panel page-panel" id="sample-performance-panel"><div class="panel-heading"><div><h2>Últimos proventos</h2><p>Rendimentos recebidos na carteira</p></div></div>
-          <div class="table-wrap"><table><thead><tr><th>Data</th><th>Ativo</th><th>Tipo</th><th style="text-align:right">Valor</th></tr></thead><tbody>
-            <tr><td>18 nov 2026</td><td>HGLG11</td><td>Rendimento</td><td class="amount positive">+ R$ 19,80</td></tr>
-            <tr><td>14 nov 2026</td><td>ITSA4</td><td>JCP</td><td class="amount positive">+ R$ 42,50</td></tr>
-            <tr><td>07 nov 2026</td><td>KNCR11</td><td>Rendimento</td><td class="amount positive">+ R$ 24,10</td></tr>
-          </tbody></table></div>
+        <section class="panel page-panel" id="registered-assets-panel" hidden><div class="panel-heading"><div><h2>Seus ativos</h2><p>Saldo líquido dos aportes e retiradas</p></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Ativo</th><th>Classe</th><th>Total aportado</th><th>Retirado</th><th style="text-align:right">Saldo de aportes</th></tr></thead><tbody id="registered-assets-body"></tbody></table></div>
+          <div class="empty-note">Saldo de aportes não é cotação atual nem rentabilidade; quantidade e valor de mercado não são acompanhados.</div>
         </section>
-        <section class="panel page-panel" id="empty-performance-panel" hidden><div class="panel-heading"><div><h2>Proventos e rentabilidade</h2><p>Os rendimentos deste perfil serão exibidos aqui.</p></div></div><div class="empty-note">Ainda não há histórico de investimentos neste perfil.</div></section>
+        <section class="panel page-panel" id="empty-assets-panel" hidden><div class="panel-heading"><div><h2>Seus ativos</h2><p>Registre aportes para acompanhar seus investimentos neste perfil.</p></div></div><div class="empty-note">Ainda não há ativos cadastrados. Ao registrar um aporte, informe o nome ou código do ativo.</div></section>
       </section>
 
       <section class="view" id="view-settings">
@@ -235,6 +245,7 @@
     <button data-view="transactions"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h15m0 0-4-4m4 4-4 4M20 17H5m0 0 4-4m-4 4 4 4"></path></svg></span>Extrato</button>
     <button data-view="accounts"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 9h18m-5 5h2"></path></svg></span>Contas</button>
     <button data-view="budget"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>Orçamento</button>
+    <button data-view="tags"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m20 13-7 7-9-9V4h7z"></path><circle cx="8" cy="8" r="1"></circle></svg></span>Controle por tags</button>
     <button data-view="portfolio"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16m-14-4 4-4 3 2 5-6"></path></svg></span>Carteira</button>
     <button data-view="settings"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h8m4 0h6M3 18h2m4 0h12"></path><circle cx="9" cy="6" r="2"></circle><circle cx="13" cy="12" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg></span>Mais</button>
   </nav>
@@ -244,20 +255,73 @@
       <div class="modal-head"><div><h2 id="modal-title">Novo lançamento</h2><p id="modal-subtitle">Registre uma movimentação sem sair da tela.</p></div><button class="close-button" id="close-modal" aria-label="Fechar">×</button></div>
       <form id="entry-form">
         <div class="type-switch" role="group" aria-label="Tipo de movimentação">
-          <button type="button" class="selected" data-type="expense">Despesa</button><button type="button" data-type="income">Receita</button><button type="button" data-type="contribution">Aporte</button>
+          <button type="button" class="selected" data-type="expense">Despesa</button><button type="button" data-type="income">Receita</button><button type="button" data-type="contribution">Aporte</button><button type="button" data-type="withdrawal">Retirada</button>
         </div>
-        <div class="field"><label for="entry-description">Descrição</label><input id="entry-description" name="description" placeholder="Ex.: Supermercado" required maxlength="70"></div>
+        <div class="field" id="entry-description-field"><label for="entry-description">Descrição *</label><input id="entry-description" name="description" placeholder="Ex.: Supermercado" required maxlength="70"></div>
         <div class="form-row">
-          <div class="field"><label for="entry-amount">Valor (R$)</label><input id="entry-amount" name="amount" type="number" min="0.01" step="0.01" placeholder="0,00" required></div>
-          <div class="field" id="date-field"><label for="entry-date">Data</label><input id="entry-date" name="date" type="date" required></div>
+          <div class="field"><label for="entry-amount">Valor (R$) *</label><input id="entry-amount" name="amount" type="number" min="0.01" step="0.01" placeholder="0,00" required></div>
+          <div class="field" id="date-field"><label for="entry-date">Data *</label><input id="entry-date" name="date" type="date" required></div>
         </div>
         <div class="form-row">
-          <div class="field" id="category-field"><label for="entry-category">Categoria</label><select id="entry-category" name="category"></select></div>
-          <div class="field" id="account-field"><label for="entry-account">Conta</label><select id="entry-account" name="account"><option>Conta principal</option><option>Conta reserva</option></select></div>
+          <div class="field" id="category-field"><label for="entry-category">Categoria/Tags *</label><select id="entry-category" name="category" required></select></div>
+          <div class="field" id="account-field"><label for="entry-account">Conta *</label><select id="entry-account" name="account" required></select></div>
         </div>
-        <div class="field" id="entry-tags-field"><span class="field-label">Tags</span><div class="tag-options" id="entry-tag-options"></div></div>
-        <div class="field" id="asset-field" hidden><label for="entry-asset">Ativo / classe</label><select id="entry-asset" name="asset"><option>Ações</option><option>Fundos imobiliários</option><option>Renda fixa</option><option>Cripto</option><option>Outros investimentos</option></select></div>
+        <div class="field" id="expense-payment-source-field" hidden><label for="entry-expense-source">Meio de pagamento</label><select id="entry-expense-source"><option value="account">Conta / dinheiro</option><option value="card" disabled>Cartão de crédito</option></select></div>
+        <div class="field" id="entry-card-field" hidden><label for="entry-card">Cartão *</label><select id="entry-card"></select></div>
+        <div class="field" id="asset-field" hidden><label for="entry-asset">Ativo / classe *</label><select id="entry-asset" name="asset" required><option>Ações</option><option>Fundos imobiliários</option><option>Renda fixa</option><option>Cripto</option><option>Outros investimentos</option></select></div>
+        <div class="field" id="withdrawal-asset-field" hidden><label for="withdrawal-asset">Ativo para retirada *</label><select id="withdrawal-asset" name="withdrawal-asset"></select><small class="field-hint">O limite considera aportes menos retiradas; não é uma cotação de mercado.</small></div>
         <div class="modal-footer"><button type="button" class="secondary-button" id="cancel-modal">Cancelar</button><button type="submit" class="primary-button" id="submit-entry">Salvar lançamento</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="credit-card-modal-backdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="credit-card-modal-title">
+      <div class="modal-head"><div><h2 id="credit-card-modal-title">Adicionar cartão</h2><p id="credit-card-modal-subtitle">Cadastre os dados do cartão e escolha como acompanhar a fatura.</p></div><button class="close-button" id="close-credit-card-modal" type="button" aria-label="Fechar">×</button></div>
+      <form id="credit-card-form">
+        <div class="field"><label for="credit-card-name">Nome do cartão</label><input id="credit-card-name" maxlength="60" placeholder="Ex.: Visa principal" required></div>
+        <div class="field"><label for="credit-card-limit">Limite (R$)</label><input id="credit-card-limit" type="number" min="0.01" step="0.01" required></div>
+        <div class="form-row">
+          <div class="field"><label for="credit-card-closing-day">Dia de fechamento</label><input id="credit-card-closing-day" type="number" min="1" max="31" step="1" required></div>
+          <div class="field"><label for="credit-card-due-day">Dia de vencimento</label><input id="credit-card-due-day" type="number" min="1" max="31" step="1" required></div>
+        </div>
+        <div class="field"><label for="credit-card-mode">Acompanhamento da fatura</label><select id="credit-card-mode"><option value="tracked">Completo: registrar compras e calcular fatura</option><option value="manual">Manual: informar o total da fatura</option></select><small class="field-hint">No modo completo, compras no cartão não reduzem o saldo da conta até o pagamento da fatura.</small></div>
+        <div class="modal-footer"><button type="button" class="secondary-button" id="cancel-credit-card-modal">Cancelar</button><button type="submit" class="primary-button" id="save-credit-card">Adicionar cartão</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="manual-invoice-modal-backdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="manual-invoice-modal-title">
+      <div class="modal-head"><div><h2 id="manual-invoice-modal-title">Informar fatura</h2><p>O valor registrado será usado no resumo deste cartão, sem criar compras no extrato.</p></div><button class="close-button" id="close-manual-invoice-modal" type="button" aria-label="Fechar">×</button></div>
+      <form id="manual-invoice-form">
+        <div class="field"><label for="manual-invoice-month">Mês da fatura</label><input id="manual-invoice-month" type="month" required></div>
+        <div class="field"><label for="manual-invoice-amount">Total da fatura (R$)</label><input id="manual-invoice-amount" type="number" min="0.01" step="0.01" required></div>
+        <div class="modal-footer"><button type="button" class="secondary-button" id="cancel-manual-invoice-modal">Cancelar</button><button type="submit" class="primary-button">Salvar fatura</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="card-invoice-modal-backdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="card-invoice-modal-title">
+      <div class="modal-head"><div><h2 id="card-invoice-modal-title">Fatura do cartão</h2><p id="card-invoice-modal-subtitle"></p></div><button class="close-button" id="close-card-invoice-modal" type="button" aria-label="Fechar">×</button></div>
+      <div class="field"><label for="card-invoice-month">Mês da fatura</label><input id="card-invoice-month" type="month"></div>
+      <div class="page-grid invoice-summary-grid">
+        <article class="mini-card"><span>Total da fatura</span><strong id="card-invoice-total">R$ 0,00</strong></article>
+        <article class="mini-card"><span>Pago</span><strong id="card-invoice-paid">R$ 0,00</strong></article>
+        <article class="mini-card"><span>Em aberto</span><strong id="card-invoice-outstanding">R$ 0,00</strong></article>
+      </div>
+      <div class="table-wrap" id="card-invoice-items"></div>
+      <div class="modal-footer"><button type="button" class="secondary-button" id="pay-card-invoice">Pagar fatura</button><button type="button" class="primary-button" id="done-card-invoice">Concluir</button></div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="card-payment-modal-backdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="card-payment-modal-title">
+      <div class="modal-head"><div><h2 id="card-payment-modal-title">Pagar fatura</h2><p id="card-payment-modal-subtitle">O pagamento será debitado da conta escolhida e não será contado como uma nova despesa.</p></div><button class="close-button" id="close-card-payment-modal" type="button" aria-label="Fechar">×</button></div>
+      <form id="card-payment-form">
+        <div class="field"><label for="card-payment-account">Debitar da conta</label><select id="card-payment-account" required></select></div>
+        <div class="form-row">
+          <div class="field"><label for="card-payment-amount">Valor (R$)</label><input id="card-payment-amount" type="number" min="0.01" step="0.01" required></div>
+          <div class="field"><label for="card-payment-date">Data do pagamento</label><input id="card-payment-date" type="date" required></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="secondary-button" id="cancel-card-payment-modal">Cancelar</button><button type="submit" class="primary-button">Confirmar pagamento</button></div>
       </form>
     </section>
   </div>
@@ -271,8 +335,8 @@
       </section>
       <section class="classification-section" aria-labelledby="tags-title">
         <h3 id="tags-title">Tags</h3>
-        <p>Tags são rótulos opcionais para agrupar lançamentos. Elas não alteram valores nem geram reembolsos automaticamente.</p>
-        <form class="classification-form" id="tag-form"><div class="field"><label for="new-tag">Nova tag</label><input id="new-tag" maxlength="40" placeholder="Ex.: Recorrente" required></div><button class="primary-button" type="submit">Adicionar</button></form>
+        <p>As opções de categoria e tags são reunidas no campo Categoria/Tags dos lançamentos.</p>
+        <form class="classification-form" id="tag-form"><div class="field"><label for="new-tag">Nova tag</label><input id="new-tag" maxlength="80" placeholder="Ex.: Recorrente" required></div><button class="primary-button" type="submit">Adicionar</button></form>
         <div class="classification-list" id="tag-list"></div>
       </section>
       <div class="modal-footer"><button type="button" class="secondary-button" id="done-classification">Concluir</button></div>
@@ -294,12 +358,32 @@
       <div class="modal-head"><div><h2 id="planning-modal-title">Novo orçamento</h2><p id="planning-modal-subtitle">Defina um limite mensal para uma categoria.</p></div><button class="close-button" id="close-planning-modal" type="button" aria-label="Fechar">×</button></div>
       <form id="planning-form">
         <div class="field" id="budget-category-field"><label for="budget-category">Categoria</label><select id="budget-category" name="category"><option>Alimentação</option><option>Moradia</option><option>Transporte</option><option>Lazer</option><option>Saúde</option><option>Outros</option></select></div>
-        <div class="field" id="budget-limit-field"><label for="budget-limit">Limite mensal (R$)</label><input id="budget-limit" name="monthlyLimit" type="number" min="0.01" step="0.01" required></div>
+        <div class="field" id="budget-limit-field"><label for="budget-limit">Limite mensal (R$)</label><input id="budget-limit" name="monthlyLimit" type="number" min="0.01" step="0.01" required><small class="field-hint" id="budget-limit-hint" hidden></small></div>
         <div class="field" id="goal-name-field" hidden><label for="goal-name">Nome da meta</label><input id="goal-name" name="goalName" maxlength="60" placeholder="Ex.: Reserva de emergência"></div>
         <div class="field" id="goal-target-field" hidden><label for="goal-target">Valor desejado (R$)</label><input id="goal-target" name="targetAmount" type="number" min="0.01" step="0.01"></div>
-        <div class="field" id="goal-saved-field" hidden><label for="goal-saved">Valor já guardado (R$)</label><input id="goal-saved" name="savedAmount" type="number" min="0" step="0.01"><small class="field-hint">Atualize este valor ao editar a meta.</small></div>
+        <div class="field" id="goal-saved-field" hidden><label for="goal-saved">Valor já guardado (R$)</label><input id="goal-saved" name="savedAmount" type="number" min="0" step="0.01"><small class="field-hint" id="goal-saved-hint">Atualize este valor ao editar a meta.</small></div>
         <div class="field" id="goal-deadline-field" hidden><label for="goal-deadline">Prazo</label><input id="goal-deadline" name="deadline" type="date"></div>
         <div class="modal-footer"><button type="button" class="secondary-button" id="cancel-planning-modal">Cancelar</button><button type="submit" class="primary-button" id="save-planning">Salvar</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="tag-budget-modal-backdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="tag-budget-modal-title">
+      <div class="modal-head"><div><h2 id="tag-budget-modal-title">Novo limite por tag</h2><p id="tag-budget-modal-subtitle">Acompanhe o valor mensal associado a uma tag dos lançamentos.</p></div><button class="close-button" id="close-tag-budget-modal" type="button" aria-label="Fechar">×</button></div>
+      <form id="tag-budget-form">
+        <div class="field"><label for="tag-budget-kind">Tipo</label><select id="tag-budget-kind"><option value="expense">Limite de gastos</option><option value="income">Meta de receitas</option></select></div>
+        <div class="field"><label for="tag-budget-tag">Tag</label><select id="tag-budget-tag" required></select></div>
+        <div class="field"><label for="tag-budget-amount" id="tag-budget-amount-label">Limite mensal (R$)</label><input id="tag-budget-amount" type="number" min="0.01" step="0.01" required></div>
+        <div class="modal-footer"><button type="button" class="secondary-button" id="cancel-tag-budget-modal">Cancelar</button><button type="submit" class="primary-button" id="save-tag-budget">Salvar</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="monthly-limit-modal-backdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="monthly-limit-modal-title">
+      <div class="modal-head"><div><h2 id="monthly-limit-modal-title">Limite mensal de gastos</h2><p>Este limite considera o total das despesas do mês uma única vez, mesmo que um lançamento tenha várias tags.</p></div><button class="close-button" id="close-monthly-limit-modal" type="button" aria-label="Fechar">×</button></div>
+      <form id="monthly-limit-form">
+        <div class="field"><label for="monthly-expense-limit">Limite geral (R$)</label><input id="monthly-expense-limit" type="number" min="0" step="0.01" required><small class="field-hint">Informe 0 para remover o limite geral.</small></div>
+        <div class="modal-footer"><button type="button" class="secondary-button" id="cancel-monthly-limit-modal">Cancelar</button><button type="submit" class="primary-button">Salvar limite</button></div>
       </form>
     </section>
   </div>
@@ -335,8 +419,8 @@
     <section class="modal info-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
       <div class="modal-head"><div><h2 id="help-modal-title">Ajuda do Usvi</h2><p>Encontre rapidamente a área certa para cada tarefa.</p></div><button class="close-button" id="close-help-modal" type="button" aria-label="Fechar">×</button></div>
       <div class="help-content">
-        <article class="help-item"><strong>Dia a dia</strong><p>Registre receitas e despesas em <b>Novo lançamento</b>; consulte o extrato, contas e limites mensais.</p><div class="help-actions"><button type="button" class="secondary-button" data-dialog-view="transactions">Abrir extrato</button><button type="button" class="secondary-button" data-dialog-view="accounts">Abrir contas</button><button type="button" class="secondary-button" data-dialog-view="budget">Orçamentos e metas</button></div></article>
-        <article class="help-item"><strong>Investimentos</strong><p>Registre aportes pela Carteira de ativos. O aporte reduz o saldo da conta e é separado das despesas de consumo.</p><div class="help-actions"><button type="button" class="secondary-button" data-dialog-view="portfolio">Abrir carteira</button><button type="button" class="secondary-button" data-dialog-view="performance">Proventos e rentabilidade</button></div></article>
+        <article class="help-item"><strong>Dia a dia</strong><p>Registre receitas e despesas em <b>Novo lançamento</b>; para elas, escolha categoria e pelo menos uma tag. Consulte o extrato, contas, limites e a análise por tags e categorias. Em Contas e cartões, escolha controle completo de compras ou informe o total da fatura manualmente. Os pagamentos são debitados de uma conta e não duplicam as despesas.</p><div class="help-actions"><button type="button" class="secondary-button" data-dialog-view="transactions">Abrir extrato</button><button type="button" class="secondary-button" data-dialog-view="accounts">Abrir contas</button><button type="button" class="secondary-button" data-dialog-view="budget">Orçamentos e metas</button><button type="button" class="secondary-button" data-dialog-view="tags">Abrir tags</button></div></article>
+        <article class="help-item"><strong>Investimentos</strong><p>Registre aportes e retiradas pela Carteira de ativos. Eles atualizam os saldos sem serem classificados como despesas ou receitas; o saldo exibido não inclui valorização de mercado.</p><div class="help-actions"><button type="button" class="secondary-button" data-dialog-view="portfolio">Abrir carteira</button></div></article>
         <article class="help-item"><strong>Resumo e exportação</strong><p>A Visão geral consolida saldos e movimentações. No Extrato, filtre por mês e exporte em CSV ou PDF.</p><div class="help-actions"><button type="button" class="secondary-button" data-dialog-view="overview">Abrir visão geral</button></div></article>
       </div>
     </section>

@@ -133,9 +133,13 @@ def verify_password(password, salt_text, expected_hash):
 def empty_finance():
     return {
         "accounts": [],
+        "cards": [],
+        "cardInvoices": [],
         "transactions": [],
         "budgets": [],
         "goals": [],
+        "tagBudgets": [],
+        "monthlyExpenseLimit": 0,
         "categories": DEFAULT_CATEGORIES.copy(),
         "tags": [],
         "balance": 0,
@@ -580,16 +584,20 @@ def valid_finance(payload):
     if not isinstance(payload, dict):
         raise ApiError(400, "Dados financeiros inválidos.")
     accounts = payload.get("accounts")
+    cards = payload.get("cards", [])
+    card_invoices = payload.get("cardInvoices", [])
     transactions = payload.get("transactions")
     budgets = payload.get("budgets", [])
     goals = payload.get("goals", [])
+    tag_budgets = payload.get("tagBudgets", [])
+    monthly_expense_limit = payload.get("monthlyExpenseLimit", 0)
     categories = payload.get("categories", DEFAULT_CATEGORIES)
     tags = payload.get("tags", [])
-    if not all(isinstance(value, list) for value in (accounts, transactions, budgets, goals, categories, tags)):
-        raise ApiError(400, "Contas, movimentações, orçamentos, metas, categorias e tags precisam ser listas.")
-    if len(accounts) > 500 or len(transactions) > 5000 or len(budgets) > 100 or len(goals) > 100:
+    if not all(isinstance(value, list) for value in (accounts, cards, card_invoices, transactions, budgets, goals, tag_budgets, categories, tags)):
+        raise ApiError(400, "Contas, cartões, faturas, movimentações, orçamentos, metas, limites por tag, categorias e tags precisam ser listas.")
+    if len(accounts) > 500 or len(cards) > 100 or len(card_invoices) > 5000 or len(transactions) > 5000 or len(budgets) > 100 or len(goals) > 100:
         raise ApiError(413, "O perfil excede o limite de registros.")
-    if len(categories) > 100 or len(tags) > 100:
+    if len(tag_budgets) > 200 or len(categories) > 100 or len(tags) > 100:
         raise ApiError(413, "O perfil excede o limite de categorias ou tags.")
 
     def clean_names(values, max_length, label):
@@ -609,9 +617,40 @@ def valid_finance(payload):
         return names
 
     clean_categories = clean_names(categories, 60, "Categoria")
-    clean_tags = clean_names(tags, 40, "Tag")
+    clean_tags = clean_names(tags, 80, "Tag")
     if not clean_categories:
         raise ApiError(400, "Mantenha pelo menos uma categoria.")
+
+    clean_tag_budgets = []
+    tag_budget_keys = set()
+    tag_budget_ids = set()
+    tags_by_key = {tag.casefold(): tag for tag in clean_tags}
+    for item in tag_budgets:
+        if not isinstance(item, dict):
+            raise ApiError(400, "Limite ou meta por tag inválido.")
+        budget_id = str(item.get("id") or secrets.token_hex(8)).strip()
+        tag = str(item.get("tag") or "").strip()
+        kind = item.get("type")
+        monthly_limit = item.get("monthlyLimit")
+        if not budget_id or len(budget_id) > 80 or budget_id in tag_budget_ids:
+            raise ApiError(400, "Identificador de limite por tag inválido ou duplicado.")
+        if kind not in ("expense", "income"):
+            raise ApiError(400, "Tipo de limite por tag inválido.")
+        if tag.casefold() not in tags_by_key:
+            raise ApiError(400, "O limite precisa estar vinculado a uma tag cadastrada.")
+        key = (tag.casefold(), kind)
+        if key in tag_budget_keys:
+            raise ApiError(400, "Já existe um limite ou meta para esta tag e tipo.")
+        if not isinstance(monthly_limit, (int, float)) or isinstance(monthly_limit, bool) or not math.isfinite(monthly_limit) or monthly_limit <= 0:
+            raise ApiError(400, "O limite ou meta mensal precisa ser maior que zero.")
+        tag_budget_ids.add(budget_id)
+        tag_budget_keys.add(key)
+        clean_tag_budgets.append({
+            "id": budget_id,
+            "tag": tags_by_key[tag.casefold()],
+            "type": kind,
+            "monthlyLimit": float(monthly_limit),
+        })
 
     clean_accounts = []
     for account in accounts:
@@ -622,6 +661,70 @@ def valid_finance(payload):
         if not isinstance(balance, (int, float)) or not math.isfinite(balance):
             raise ApiError(400, "Saldo de conta inválido.")
         clean_accounts.append({"name": name, "balance": float(balance)})
+    account_names = {account["name"] for account in clean_accounts}
+
+    clean_cards = []
+    card_ids = set()
+    card_names = set()
+    for item in cards:
+        if not isinstance(item, dict):
+            raise ApiError(400, "Cartão inválido.")
+        card_id = str(item.get("id") or secrets.token_hex(8)).strip()
+        name = validate_name(item.get("name"), "nome do cartão")
+        limit = item.get("limit")
+        closing_day = item.get("closingDay")
+        due_day = item.get("dueDay")
+        mode = item.get("mode")
+        if not card_id or len(card_id) > 80 or card_id in card_ids:
+            raise ApiError(400, "Identificador de cartão inválido ou duplicado.")
+        if name.casefold() in card_names:
+            raise ApiError(400, "Já existe um cartão com esse nome.")
+        if not isinstance(limit, (int, float)) or not math.isfinite(limit) or limit <= 0:
+            raise ApiError(400, "O limite do cartão precisa ser maior que zero.")
+        if (not isinstance(closing_day, int) or isinstance(closing_day, bool) or not 1 <= closing_day <= 31 or
+                not isinstance(due_day, int) or isinstance(due_day, bool) or not 1 <= due_day <= 31):
+            raise ApiError(400, "Os dias de fechamento e vencimento precisam estar entre 1 e 31.")
+        if mode not in ("tracked", "manual"):
+            raise ApiError(400, "Modo de fatura inválido.")
+        card_ids.add(card_id)
+        card_names.add(name.casefold())
+        clean_cards.append({
+            "id": card_id,
+            "name": name,
+            "limit": float(limit),
+            "closingDay": closing_day,
+            "dueDay": due_day,
+            "mode": mode,
+        })
+
+    clean_card_invoices = []
+    invoice_keys = set()
+    cards_by_id = {card["id"]: card for card in clean_cards}
+    for item in card_invoices:
+        if not isinstance(item, dict):
+            raise ApiError(400, "Fatura manual inválida.")
+        invoice_id = str(item.get("id") or secrets.token_hex(8)).strip()
+        card_id = str(item.get("cardId") or "").strip()
+        month = str(item.get("month") or "").strip()
+        amount = item.get("amount")
+        if not invoice_id or len(invoice_id) > 80 or card_id not in card_ids:
+            raise ApiError(400, "A fatura precisa estar vinculada a um cartão válido.")
+        if cards_by_id[card_id]["mode"] != "manual":
+            raise ApiError(400, "Faturas informadas manualmente só podem pertencer a cartões no modo manual.")
+        if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month):
+            raise ApiError(400, "Mês da fatura inválido.")
+        invoice_key = (card_id, month)
+        if invoice_key in invoice_keys:
+            raise ApiError(400, "Não é possível repetir a fatura do mesmo cartão e mês.")
+        if not isinstance(amount, (int, float)) or not math.isfinite(amount) or amount <= 0:
+            raise ApiError(400, "O valor da fatura precisa ser maior que zero.")
+        invoice_keys.add(invoice_key)
+        clean_card_invoices.append({
+            "id": invoice_id,
+            "cardId": card_id,
+            "month": month,
+            "amount": float(amount),
+        })
 
     clean_transactions = []
     for item in transactions:
@@ -635,10 +738,12 @@ def valid_finance(payload):
         payment_method = str(item.get("paymentMethod") or "").strip()
         amount = item.get("amount")
         kind = item.get("type")
+        card_id = str(item.get("cardId") or "").strip()
+        invoice_month = str(item.get("invoiceMonth") or "").strip()
         transaction_tags = item.get("tags", [])
         if not isinstance(transaction_tags, list) or len(transaction_tags) > 20:
             raise ApiError(400, "As tags da movimentação são inválidas.")
-        clean_transaction_tags = clean_names(transaction_tags, 40, "Tag da movimentação")
+        clean_transaction_tags = clean_names(transaction_tags, 80, "Tag da movimentação")
         if (not description or len(description) > 120 or len(category) > 80 or len(account) > 160 or
                 len(counterparty) > 120 or len(payment_method) > 80):
             raise ApiError(400, "Os dados da movimentação são inválidos.")
@@ -646,8 +751,23 @@ def valid_finance(payload):
             raise ApiError(400, "Data inválida.")
         if not isinstance(amount, (int, float)) or not math.isfinite(amount):
             raise ApiError(400, "Valor de movimentação inválido.")
-        if kind not in ("expense", "income", "contribution"):
+        if kind not in ("expense", "income", "contribution", "withdrawal", "cardPayment"):
             raise ApiError(400, "Tipo de movimentação inválido.")
+        if card_id and card_id not in card_ids:
+            raise ApiError(400, "A movimentação está vinculada a um cartão inexistente.")
+        if card_id and kind not in ("expense", "cardPayment"):
+            raise ApiError(400, "Este tipo de movimentação não pode ser vinculado a um cartão.")
+        if kind == "expense" and card_id and (
+                cards_by_id[card_id]["mode"] != "tracked" or
+                amount >= 0 or not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", invoice_month)):
+            raise ApiError(400, "Compra no cartão inválida.")
+        if kind == "cardPayment" and (
+                not card_id or amount >= 0 or not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", invoice_month)):
+            raise ApiError(400, "Pagamento de fatura inválido.")
+        if kind == "cardPayment" and account not in account_names:
+            raise ApiError(400, "O pagamento precisa ser debitado de uma conta cadastrada.")
+        if invoice_month and not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", invoice_month):
+            raise ApiError(400, "Mês da fatura inválido.")
         clean_transactions.append({
             "id": str(item.get("id") or secrets.token_hex(8)),
             "description": description,
@@ -659,7 +779,23 @@ def valid_finance(payload):
             "tags": clean_transaction_tags,
             "counterparty": counterparty,
             "paymentMethod": payment_method,
+            "cardId": card_id,
+            "invoiceMonth": invoice_month,
         })
+
+    invoice_totals = {}
+    for invoice in clean_card_invoices:
+        invoice_totals[(invoice["cardId"], invoice["month"])] = invoice["amount"]
+    payment_totals = {}
+    for transaction in clean_transactions:
+        if transaction["type"] == "expense" and transaction["cardId"]:
+            key = (transaction["cardId"], transaction["invoiceMonth"])
+            invoice_totals[key] = invoice_totals.get(key, 0) + abs(transaction["amount"])
+        elif transaction["type"] == "cardPayment":
+            key = (transaction["cardId"], transaction["invoiceMonth"])
+            payment_totals[key] = payment_totals.get(key, 0) + abs(transaction["amount"])
+    if any(paid > invoice_totals.get(key, 0) + 0.005 for key, paid in payment_totals.items()):
+        raise ApiError(400, "Os pagamentos de fatura não podem exceder o valor registrado.")
 
     clean_budgets = []
     for budget in budgets:
@@ -711,12 +847,19 @@ def valid_finance(payload):
         if not isinstance(value, (int, float)) or not math.isfinite(value):
             raise ApiError(400, "Resumo financeiro inválido.")
         clean_totals[key] = float(value)
+    if (not isinstance(monthly_expense_limit, (int, float)) or isinstance(monthly_expense_limit, bool) or
+            not math.isfinite(monthly_expense_limit) or monthly_expense_limit < 0):
+        raise ApiError(400, "O limite mensal geral de gastos precisa ser zero ou maior.")
 
     return {
         "accounts": clean_accounts,
+        "cards": clean_cards,
+        "cardInvoices": clean_card_invoices,
         "transactions": clean_transactions,
         "budgets": clean_budgets,
         "goals": clean_goals,
+        "tagBudgets": clean_tag_budgets,
+        "monthlyExpenseLimit": float(monthly_expense_limit),
         "categories": clean_categories,
         "tags": clean_tags,
         **clean_totals,

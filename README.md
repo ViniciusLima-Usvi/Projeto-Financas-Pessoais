@@ -19,7 +19,7 @@ Abra `http://127.0.0.1:8000` no navegador. Mantenha a janela do servidor aberta 
 
 Na primeira inicialização, copie o token exibido no terminal e use-o para configurar a conta administradora. Depois, crie contas pessoais ou administradoras em **Configurações → Usuários e permissões**. Cada pessoa cria a própria senha com o código de ativação entregue pelo administrador.
 
-Em **Orçamento e metas**, cadastre limites mensais por categoria e metas de economia com valor-alvo, valor guardado e prazo. Os gastos do orçamento são calculados pelas despesas registradas no mês atual.
+Em **Orçamento e metas**, use **Por categoria** para cadastrar limites mensais e metas de economia, ou **Por tags** para analisar gastos e receitas por mês. Na visão por tags, compare o fluxo diário com o mês anterior, defina um limite mensal geral de gastos e crie limites de despesas ou metas de receitas por tag. Movimentações com várias tags aparecem em cada tag; o total geral conta cada movimentação uma única vez.
 
 Em **Extrato**, exporte as movimentações filtradas em CSV ou PDF. A opção PDF abre a impressão do navegador; escolha **Salvar como PDF** para baixar o relatório formatado.
 
