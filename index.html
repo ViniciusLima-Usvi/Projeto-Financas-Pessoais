@@ -105,7 +105,7 @@
         </div>
         <div class="stat-grid">
           <article class="stat-card"><div class="stat-top"><span>Saldo em contas</span><span class="stat-symbol">▤</span></div><strong class="stat-value" id="balance-value">R$ 12.480,00</strong><span class="stat-foot" id="monthly-flow-summary"><span class="positive">+ R$ 1.240,00</span> neste mês</span></article>
-          <article class="stat-card" id="invoice-stat"><div class="stat-top"><span>Fatura atual</span><span class="stat-symbol stat-symbol-invoice">▣</span></div><strong class="stat-value" id="invoice-value">R$ 2.340,50</strong><span class="stat-foot">Vence em <strong>10 dez</strong> · Cartão principal</span></article>
+          <article class="stat-card" id="invoice-stat"><div class="stat-top"><span>Fatura atual</span><span class="stat-symbol stat-symbol-invoice">▣</span></div><strong class="stat-value" id="invoice-value">R$ 0,00</strong><span class="stat-foot" id="invoice-summary-foot">Nenhuma fatura em aberto.</span></article>
           <article class="stat-card"><div class="stat-top"><span>Saldo líquido de aportes</span><span class="stat-symbol stat-symbol-invested">◈</span></div><strong class="stat-value" id="invested-value">R$ 38.450,00</strong><span class="stat-foot" id="investment-return-foot">Aportes menos retiradas; valor de mercado não acompanhado.</span></article>
           <article class="stat-card"><div class="stat-top"><span>Patrimônio líquido</span><span class="stat-symbol">✧</span></div><strong class="stat-value" id="networth-value">R$ 48.589,50</strong><span class="stat-foot">Contas + investimentos − faturas</span></article>
         </div>
@@ -222,6 +222,7 @@
         <div class="page-heading"><div><p class="eyebrow">Preferências</p><h1>Configurações</h1><p class="subtitle">Personalize sua experiência no Usvi.</p></div></div>
         <section class="panel page-panel"><div class="panel-heading"><div><h2>Organize suas finanças</h2><p>Preferências e ferramentas da sua conta</p></div></div>
           <div class="settings-list">
+            <div class="setting-row"><div><strong>Minha conta</strong><span>Consulte seu perfil ou encerre a sessão, inclusive no celular.</span></div><button class="secondary-button" id="open-profile-settings" type="button">Ver perfil</button></div>
             <div class="setting-row"><div><strong>Categorias e tags</strong><span>Personalize como classifica suas movimentações.</span></div><button class="secondary-button" id="manage-categories">Gerenciar</button></div>
             <div class="setting-row"><div><strong>Modo escuro</strong><span>Altere a aparência do aplicativo; a preferência fica salva neste navegador.</span></div><button class="secondary-button" id="theme-toggle" type="button" aria-pressed="false">Ativar modo escuro</button></div>
             <div class="setting-row"><div><strong>Importar movimentações</strong><span>Importe planilhas .xlsx ou arquivos .csv; escolha as abas e confira as colunas antes de salvar.</span></div><button class="secondary-button" id="import-file">Importar arquivo</button><input id="file-input" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
@@ -417,11 +418,51 @@
   </div>
   <div class="modal-backdrop" id="help-modal-backdrop" role="presentation">
     <section class="modal info-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
-      <div class="modal-head"><div><h2 id="help-modal-title">Ajuda do Usvi</h2><p>Encontre rapidamente a área certa para cada tarefa.</p></div><button class="close-button" id="close-help-modal" type="button" aria-label="Fechar">×</button></div>
+      <div class="modal-head"><div><h2 id="help-modal-title">Ajuda do Usvi</h2><p>Guia dos menus, lançamentos e ferramentas da sua conta.</p></div><button class="close-button" id="close-help-modal" type="button" aria-label="Fechar">×</button></div>
       <div class="help-content">
-        <article class="help-item"><strong>Dia a dia</strong><p>Registre receitas e despesas em <b>Novo lançamento</b>; para elas, escolha categoria e pelo menos uma tag. Consulte o extrato, contas, limites e a análise por tags e categorias. Em Contas e cartões, escolha controle completo de compras ou informe o total da fatura manualmente. Os pagamentos são debitados de uma conta e não duplicam as despesas.</p><div class="help-actions"><button type="button" class="secondary-button" data-dialog-view="transactions">Abrir extrato</button><button type="button" class="secondary-button" data-dialog-view="accounts">Abrir contas</button><button type="button" class="secondary-button" data-dialog-view="budget">Orçamentos e metas</button><button type="button" class="secondary-button" data-dialog-view="tags">Abrir tags</button></div></article>
-        <article class="help-item"><strong>Investimentos</strong><p>Registre aportes e retiradas pela Carteira de ativos. Eles atualizam os saldos sem serem classificados como despesas ou receitas; o saldo exibido não inclui valorização de mercado.</p><div class="help-actions"><button type="button" class="secondary-button" data-dialog-view="portfolio">Abrir carteira</button></div></article>
-        <article class="help-item"><strong>Resumo e exportação</strong><p>A Visão geral consolida saldos e movimentações. No Extrato, filtre por mês e exporte em CSV ou PDF.</p><div class="help-actions"><button type="button" class="secondary-button" data-dialog-view="overview">Abrir visão geral</button></div></article>
+        <article class="help-item">
+          <strong>Navegação</strong>
+          <p>No computador, use o menu lateral. No celular, use a barra inferior; o botão <b>Mais</b> abre Configurações. Escolha uma área abaixo para ir direto a ela.</p>
+          <nav class="help-actions" aria-label="Ir para uma área do aplicativo">
+            <button type="button" class="secondary-button" data-dialog-view="overview">Visão geral</button>
+            <button type="button" class="secondary-button" data-dialog-view="transactions">Extrato</button>
+            <button type="button" class="secondary-button" data-dialog-view="accounts">Contas e cartões</button>
+            <button type="button" class="secondary-button" data-dialog-view="budget">Orçamento e metas</button>
+            <button type="button" class="secondary-button" data-dialog-view="tags">Controle por tags</button>
+            <button type="button" class="secondary-button" data-dialog-view="portfolio">Carteira de ativos</button>
+            <button type="button" class="secondary-button" data-dialog-view="settings">Configurações</button>
+          </nav>
+        </article>
+        <article class="help-item">
+          <strong>Visão geral e lançamentos</strong>
+          <p>A Visão geral reúne os saldos e o resumo das movimentações. Use <b>Novo lançamento</b> para registrar uma receita ou despesa com seus dados, categoria e tags. Depois, acompanhe os registros no Extrato e filtre por mês.</p>
+          <div class="help-actions"><button type="button" class="secondary-button" data-dialog-view="overview">Abrir visão geral</button><button type="button" class="secondary-button" data-dialog-view="transactions">Abrir extrato</button></div>
+        </article>
+        <article class="help-item">
+          <strong>Contas e cartões</strong>
+          <p>Cadastre suas contas para acompanhar os saldos. Para cartões, escolha registrar as compras e acompanhar a fatura ou informar o total da fatura manualmente. Ao pagar, selecione a conta de débito; o pagamento não cria outra despesa.</p>
+          <div class="help-actions"><button type="button" class="secondary-button" data-dialog-view="accounts">Abrir contas e cartões</button></div>
+        </article>
+        <article class="help-item">
+          <strong>Orçamentos, metas e tags</strong>
+          <p>Em Orçamento e metas, defina limites por categoria e acompanhe objetivos de economia. Em Controle por tags, organize receitas e despesas, crie limites por tag e compare o acumulado diário com o mês anterior. Uma movimentação pode ter mais de uma tag; por isso, o total do ranking por tags pode ser maior que o total geral.</p>
+          <div class="help-actions"><button type="button" class="secondary-button" data-dialog-view="budget">Abrir orçamento e metas</button><button type="button" class="secondary-button" data-dialog-view="tags">Abrir controle por tags</button></div>
+        </article>
+        <article class="help-item">
+          <strong>Carteira de ativos</strong>
+          <p>Registre aportes e retiradas para acompanhar o saldo líquido investido. Esse acompanhamento não consulta cotações nem calcula valorização de mercado.</p>
+          <div class="help-actions"><button type="button" class="secondary-button" data-dialog-view="portfolio">Abrir carteira</button></div>
+        </article>
+        <article class="help-item">
+          <strong>Configurações e importação</strong>
+          <p>Personalize categorias e tags, altere o tema ou importe arquivos CSV e XLSX. Na importação, selecione a conta, escolha a aba da planilha quando necessário, associe as colunas e revise a prévia antes de confirmar. <b>Limpar dados</b> remove os dados financeiros desta conta; confira antes de confirmar.</p>
+          <div class="help-actions"><button type="button" class="secondary-button" data-dialog-view="settings">Abrir configurações</button></div>
+        </article>
+        <article class="help-item">
+          <strong>Notificações, conta e acesso</strong>
+          <p>O sino mostra avisos e atalhos para a área relacionada. No computador, abra seu perfil no rodapé do menu lateral; no celular, use <b>Mais → Configurações → Minha conta</b> para conferir seu perfil ou sair. Administradores também podem gerenciar usuários e solicitações de recuperação em Configurações.</p>
+          <div class="help-actions"><button type="button" class="secondary-button" data-dialog-view="settings">Abrir configurações</button></div>
+        </article>
       </div>
     </section>
   </div>

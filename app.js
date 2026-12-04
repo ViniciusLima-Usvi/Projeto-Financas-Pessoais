@@ -411,8 +411,6 @@
         ));
         state.tags = allTags.slice(0, 100);
         if (JSON.stringify(registeredTags) !== JSON.stringify(state.tags)) needsClassificationSave = true;
-        document.body.classList.remove("auth-required");
-        document.getElementById("auth-screen").hidden = true;
         try {
           await refreshAdminData();
         } catch (error) {
@@ -420,8 +418,10 @@
           showToast("Não foi possível carregar a administração: " + error.message);
         }
         // Persist the one-time normalization so old expenses and income stay classified after refresh.
-        if (needsClassificationSave && !await saveState(previousState)) return;
+        if (needsClassificationSave) await saveState(previousState);
         renderApplication();
+        document.body.classList.remove("auth-required");
+        document.getElementById("auth-screen").hidden = true;
       }
 
       async function initializeApp() {
@@ -1053,6 +1053,9 @@
         document.getElementById("investment-return-foot").textContent =
           "Aportes menos retiradas; valor de mercado não acompanhado.";
         document.getElementById("invoice-value").textContent = money(invoiceBalance);
+        document.getElementById("invoice-summary-foot").textContent = invoiceBalance > 0
+          ? "Total em aberto nos cartões."
+          : "Nenhuma fatura em aberto.";
         document.getElementById("networth-value").textContent = money(state.balance + state.invested - invoiceBalance);
         document.getElementById("portfolio-total").textContent = money(state.invested);
         const registeredAssets = renderRegisteredAssets();
@@ -1061,7 +1064,6 @@
           : registeredAssets.length > 0
             ? registeredAssets.length + (registeredAssets.length === 1 ? " ativo cadastrado." : " ativos cadastrados.")
             : state.invested > 0 ? "Aportes registrados; ativos individuais não informados." : "Nenhum aporte registrado.";
-        document.getElementById("invoice-stat").hidden = invoiceBalance <= 0;
         document.getElementById("monthly-flow-summary").textContent = "Posição atual consolidada";
         const hasInvestmentData = state.sampleProfile || getRegisteredAssets().length > 0;
         document.getElementById("sample-allocation-panel").hidden = !hasInvestmentData;
@@ -3120,6 +3122,7 @@
         if (event.target.id === "notifications-modal-backdrop") closeNotificationsModal();
       });
       document.getElementById("profile-trigger").addEventListener("click", openProfileModal);
+      document.getElementById("open-profile-settings").addEventListener("click", openProfileModal);
       document.getElementById("close-profile-modal").addEventListener("click", closeProfileModal);
       document.getElementById("profile-modal-backdrop").addEventListener("click", (event) => {
         if (event.target.id === "profile-modal-backdrop") closeProfileModal();

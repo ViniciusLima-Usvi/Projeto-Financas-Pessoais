@@ -184,7 +184,7 @@
     .monthly-limit-progress i { display: block; height: 100%; border-radius: inherit; background: var(--green); }
     .monthly-limit-card.over-budget .monthly-limit-progress i { background: var(--red); }
     .tag-flow-chart { min-height: 120px; overflow-x: auto; }
-    .tag-flow-chart svg { display: block; width: 100%; min-width: 330px; overflow: visible; }
+    .tag-flow-chart svg { display: block; width: 100%; max-width: 1100px; min-width: 330px; margin: 0 auto; overflow: visible; }
     .tag-chart-gridline { stroke: var(--line); stroke-width: 1; }
     .tag-chart-axis-label { fill: var(--muted); font-size: 10px; }
     .tag-chart-current, .tag-chart-previous { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
@@ -358,11 +358,11 @@
       .main { padding: 0 15px 86px; }
       .topbar { height: 61px; gap: 8px; margin-bottom: 23px; }
       .breadcrumb { display: none; }
-      .mobile-topbar-brand { display: flex; align-items: center; gap: 7px; min-width: 0; }
+      .mobile-topbar-brand { display: flex; flex: 1 1 auto; align-items: center; gap: 7px; min-width: 0; overflow: hidden; }
       .mobile-topbar-brand .brand-mark { width: 29px; height: 29px; flex: 0 0 29px; border-radius: 9px; font-size: 15px; }
-      .mobile-topbar-brand .brand-copy { min-width: 0; gap: 1px; }
+      .mobile-topbar-brand .brand-copy { flex: 1 1 auto; min-width: 0; gap: 1px; overflow: hidden; }
       .mobile-topbar-brand .brand-name { font-size: 15px; line-height: 1; }
-      .mobile-topbar-brand .brand-tagline { font-size: 8px; }
+      .mobile-topbar-brand .brand-tagline { overflow: hidden; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
       .top-actions { flex: 0 0 auto; gap: 6px; margin-left: auto; }
       .top-actions .icon-button { display: grid; height: 32px; width: 32px; }
       .top-actions .primary-button { padding: 8px 9px; font-size: 10px; gap: 4px; white-space: nowrap; }
@@ -386,9 +386,13 @@
       .tag-budget-toolbar .field { width: 100%; }
       .tag-budget-summary { grid-template-columns: 1fr; }
       #view-tags .panel-heading { align-items: flex-start; }
-      .mobile-nav { position: fixed; display: flex; z-index: 5; bottom: 0; left: 0; right: 0; justify-content: flex-start; overflow-x: auto; padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.97); border-top: 1px solid var(--line); }
-      .mobile-nav button { min-width: 52px; flex: 1 0 52px; border: 0; background: transparent; color: #87918b; display: flex; flex-direction: column; gap: 3px; align-items: center; font-size: 9px; padding: 3px 3px; white-space: nowrap; }
+      #view-tags > section.panel:first-of-type > .panel-heading { display: block; }
+      #view-tags > section.panel:first-of-type > .panel-heading .page-heading-actions { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; width: 100%; margin-top: 12px; }
+      #view-tags > section.panel:first-of-type > .panel-heading .page-heading-actions button { min-width: 0; min-height: 40px; justify-content: center; text-align: center; }
+      .mobile-nav { position: fixed; display: flex; z-index: 5; bottom: 0; left: 0; right: 0; justify-content: flex-start; overflow-x: auto; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.97); border-top: 1px solid var(--line); }
+      .mobile-nav button { min-width: 40px; flex: 1 1 0; border: 0; background: transparent; color: #87918b; display: flex; flex-direction: column; gap: 3px; align-items: center; font-size: 9px; line-height: 1.15; padding: 3px 2px; text-align: center; white-space: normal; }
       .mobile-nav button.active { color: var(--green); font-weight: 700; }
+      .mobile-nav .nav-icon { flex: 0 0 20px; }
       .mobile-nav .nav-icon, .mobile-nav .nav-icon svg { width: 20px; height: 20px; }
       .modal { padding: 20px 17px; }
       .import-modal { padding: 20px 15px; }
@@ -402,6 +406,8 @@
       .toast { left: 15px; right: 15px; bottom: 75px; text-align: center; }
     }
     @media (max-width: 374px) {
+      .mobile-topbar-brand .brand-tagline { display: none; }
+      .mobile-nav button { font-size: 8.5px; }
       .top-add-label { display: none; }
       .top-actions .primary-button { width: 32px; height: 32px; flex: 0 0 32px; padding: 0; }
       #top-add-icon { width: 20px; height: 20px; font-size: 20px; line-height: 20px; }
