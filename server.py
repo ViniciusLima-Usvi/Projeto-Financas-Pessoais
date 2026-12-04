@@ -60,6 +60,8 @@ TURSO_AUTH_TOKEN = os.environ.get("TURSO_AUTH_TOKEN")
 STATIC_ASSETS = {
     "/app.css": (ROOT / "app.css", "text/css; charset=utf-8"),
     "/app.js": (ROOT / "app.js", "text/javascript; charset=utf-8"),
+    "/favicon.svg": (ROOT / "favicon.svg", "image/svg+xml"),
+    "/og-image.png": (ROOT / "og-image.png", "image/png"),
 }
 HOST = os.environ.get("NEXO_HOST", "127.0.0.1")
 PORT = int(os.environ.get("NEXO_PORT", "8000"))
@@ -1103,6 +1105,9 @@ class UsviHandler(BaseHTTPRequestHandler):
                 if path == "/api/auth/logout":
                     self._logout(db)
                     return
+                if path == "/api/me/password":
+                    self._change_password(db, body)
+                    return
                 if path == "/api/auth/activate":
                     self._activate(db, body)
                     return
@@ -1228,6 +1233,30 @@ class UsviHandler(BaseHTTPRequestHandler):
         if token:
             db.execute("DELETE FROM sessions WHERE token_hash = ?", (token_hash(token),))
         self._send(200, {"ok": True}, self._clear_session_cookie())
+
+    def _change_password(self, db, body):
+        user = self._current_user(db)
+        current_password = body.get("currentPassword")
+        if (not user["password_salt"] or not user["password_hash"] or
+                not isinstance(current_password, str) or
+                not verify_password(current_password, user["password_salt"], user["password_hash"])):
+            raise ApiError(400, "A senha atual está incorreta.")
+
+        new_password = validate_password(body.get("newPassword"))
+        if new_password == current_password:
+            raise ApiError(400, "A nova senha deve ser diferente da senha atual.")
+
+        salt, digest = password_hash(new_password)
+        db.execute(
+            "UPDATE users SET password_salt = ?, password_hash = ? WHERE id = ?",
+            (salt, digest, user["id"]),
+        )
+        current_token = self._session_token()
+        db.execute(
+            "DELETE FROM sessions WHERE user_id = ? AND token_hash != ?",
+            (user["id"], token_hash(current_token)),
+        )
+        self._send(200, {"ok": True})
 
     def _create_one_time_code(self, db, user_id, purpose, request_id=None):
         raw = secrets.token_urlsafe(12)

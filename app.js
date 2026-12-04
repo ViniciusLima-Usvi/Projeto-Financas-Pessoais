@@ -159,9 +159,9 @@
         const headings = {
           login: ["Entrar na sua conta", "Acesse seus dados financeiros com seu e-mail e senha."],
           setup: ["Configurar administrador", "Use o token mostrado no terminal do servidor para criar a primeira conta administradora."],
-          recovery: ["Recuperar senha", "Um administrador aprova contas pessoais; para contas administradoras, outro administrador deve aprovar."],
-          activate: ["Criar senha da conta", "Informe o código de ativação recebido do administrador."],
-          reset: ["Redefinir senha", "Informe o código de recuperação entregue pelo administrador que aprovou o pedido."]
+          recovery: ["Recuperar senha", "Use somente se sua conta já foi ativada. Solicite a recuperação; um administrador precisa aprovar e entregar o código. O aplicativo não envia e-mails."],
+          activate: ["Primeiro acesso: criar senha", "Use o código de ativação recebido do administrador para criar sua senha. Se já tem conta e esqueceu a senha, volte e escolha “Esqueci a senha”."],
+          reset: ["Redefinir senha", "Este caminho é para uma conta já ativa. Informe o código de recuperação aprovado e entregue pelo administrador. Para primeiro acesso, volte e escolha “Primeiro acesso? Tenho um código”."]
         };
         document.getElementById("auth-title").textContent = headings[mode][0];
         document.getElementById("auth-description").textContent = headings[mode][1];
@@ -1310,16 +1310,18 @@
             ' neste mês ou no mês anterior para comparar.</div>';
           return;
         }
+        const chartWidth = Math.max(330, Math.round(target.clientWidth || window.innerWidth));
+        const chartHeight = Math.max(220, Math.min(320, Math.round(chartWidth * 0.24)));
         const left = 54;
-        const right = 624;
+        const right = chartWidth - 36;
         const top = 18;
-        const bottom = 178;
+        const bottom = chartHeight - 42;
         const xForDay = (day) => left + (dayLimit <= 1 ? 0 : (day - 1) / (dayLimit - 1) * (right - left));
         const yForAmount = (amount) => bottom - amount / maximum * (bottom - top);
         const pointString = (values) => values.map((value, index) =>
           xForDay(index + 1).toFixed(1) + "," + yForAmount(value).toFixed(1)).join(" ");
         const marks = Array.from(new Set([1, Math.max(1, Math.round(dayLimit / 3)), Math.max(1, Math.round(dayLimit * 2 / 3)), dayLimit]));
-        let svg = '<svg viewBox="0 0 660 220" role="img" aria-label="Acumulado diário de ' +
+        let svg = '<svg viewBox="0 0 ' + chartWidth + " " + chartHeight + '" role="img" aria-label="Acumulado diário de ' +
           (type === "expense" ? "gastos" : "receitas") + ' em ' + escapeHtml(monthLabel(month)) +
           ' comparado com ' + escapeHtml(monthLabel(previousMonth)) + '">';
         [0, 0.5, 1].forEach((ratio) => {
@@ -1331,7 +1333,7 @@
         svg += '<polyline class="tag-chart-previous" points="' + pointString(previousValues) +
           '"></polyline><polyline class="tag-chart-current" points="' + pointString(currentValues) + '"></polyline>';
         marks.forEach((day) => {
-          svg += '<text class="tag-chart-axis-label" x="' + xForDay(day) + '" y="204" text-anchor="middle">' + day + '</text>';
+          svg += '<text class="tag-chart-axis-label" x="' + xForDay(day) + '" y="' + (chartHeight - 16) + '" text-anchor="middle">' + day + '</text>';
         });
         svg += '</svg><div class="tag-chart-legend"><span class="tag-chart-legend-current">' +
           escapeHtml(monthLabel(month)) + '</span><span class="tag-chart-legend-previous">' +
@@ -1902,6 +1904,7 @@
       function showView(name) {
         document.querySelectorAll(".view").forEach((view) => view.classList.toggle("active", view.id === "view-" + name));
         document.querySelectorAll("[data-view]").forEach((button) => button.classList.toggle("active", button.dataset.view === name));
+        if (name === "tags") renderTagBudgetDashboard();
         const labels = {
           overview: ["Visão geral", "Resumo"],
           transactions: ["Dia a dia", "Extrato"],
@@ -2558,11 +2561,30 @@
 
       function openProfileModal() {
         if (!currentUser) return;
+        setPasswordChangeFormVisible(false);
         renderProfile();
         document.getElementById("profile-modal-backdrop").classList.add("open");
       }
 
+      function setPasswordChangeFormVisible(isVisible) {
+        const form = document.getElementById("change-password-form");
+        const toggle = document.getElementById("toggle-password-change");
+        const message = document.getElementById("change-password-message");
+        form.hidden = !isVisible;
+        toggle.setAttribute("aria-expanded", String(isVisible));
+        toggle.textContent = isVisible ? "Fechar" : "Alterar senha";
+        if (isVisible) {
+          document.getElementById("current-password").focus();
+          return;
+        }
+        form.reset();
+        message.textContent = "";
+        message.classList.remove("error");
+        message.hidden = true;
+      }
+
       function closeProfileModal() {
+        setPasswordChangeFormVisible(false);
         document.getElementById("profile-modal-backdrop").classList.remove("open");
       }
 
@@ -3124,6 +3146,43 @@
       document.getElementById("profile-trigger").addEventListener("click", openProfileModal);
       document.getElementById("open-profile-settings").addEventListener("click", openProfileModal);
       document.getElementById("close-profile-modal").addEventListener("click", closeProfileModal);
+      document.getElementById("toggle-password-change").addEventListener("click", () => {
+        setPasswordChangeFormVisible(document.getElementById("change-password-form").hidden);
+      });
+      document.getElementById("change-password-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        if (!form.reportValidity()) return;
+        const message = document.getElementById("change-password-message");
+        const showPasswordMessage = (text, isError) => {
+          message.textContent = text;
+          message.classList.toggle("error", Boolean(isError));
+          message.hidden = !text;
+        };
+        const currentPassword = document.getElementById("current-password").value;
+        const newPassword = document.getElementById("new-password").value;
+        const confirmPassword = document.getElementById("confirm-new-password").value;
+        if (newPassword !== confirmPassword) {
+          showPasswordMessage("A confirmação não corresponde à nova senha.", true);
+          document.getElementById("confirm-new-password").focus();
+          return;
+        }
+        const submitButton = form.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        showPasswordMessage("", false);
+        try {
+          await apiRequest("/api/me/password", {
+            method: "POST",
+            body: { currentPassword, newPassword }
+          });
+          form.reset();
+          showPasswordMessage("Senha alterada. As outras sessões foram encerradas.", false);
+        } catch (error) {
+          showPasswordMessage("Não foi possível alterar a senha: " + error.message, true);
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
       document.getElementById("profile-modal-backdrop").addEventListener("click", (event) => {
         if (event.target.id === "profile-modal-backdrop") closeProfileModal();
       });
@@ -3622,6 +3681,11 @@
       document.getElementById("reset-password-form").addEventListener("submit", (event) => submitAuthForm(event, "reset"));
       initializePasswordVisibility();
       window.setInterval(renderDateGreeting, 60 * 1000);
+      window.addEventListener("resize", () => {
+        if (document.getElementById("view-tags").classList.contains("active") && selectedTagBudgetMonth) {
+          renderTagFlowChart(activeTagBudgetType, selectedTagBudgetMonth);
+        }
+      });
       initializeApp();
     }());
   

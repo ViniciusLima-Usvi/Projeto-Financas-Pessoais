@@ -5,6 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f6f2">
   <title>Usvi — Suas Finanças em equilíbrio</title>
+  <meta name="description" content="Organize suas finanças pessoais, acompanhe gastos, metas, contas e investimentos em um só lugar.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Usvi">
+  <meta property="og:title" content="Usvi — Suas finanças em equilíbrio">
+  <meta property="og:description" content="Organize suas finanças pessoais, acompanhe gastos, metas, contas e investimentos em um só lugar.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/ViniciusLima-Usvi/Projeto-Finan-as-Pessoais/main/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Usvi: suas finanças pessoais organizadas em um painel verde e moderno.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Usvi — Suas finanças em equilíbrio">
+  <meta name="twitter:description" content="Organize suas finanças pessoais, acompanhe gastos, metas, contas e investimentos em um só lugar.">
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/ViniciusLima-Usvi/Projeto-Finan-as-Pessoais/main/og-image.png">
   <link rel="stylesheet" href="app.css">
 </head>
 <body class="auth-required">
@@ -12,13 +28,19 @@
     <section class="auth-card">
       <div class="auth-brand"><div class="brand-mark">U</div><div class="brand-copy"><div class="brand-name">Usvi</div><div class="brand-tagline">Suas Finanças em equilíbrio</div></div></div>
       <h1 id="auth-title">Entrar na sua conta</h1>
-      <p class="auth-description" id="auth-description">Acesse seu perfil financeiro protegido.</p>
+      <p class="auth-description" id="auth-description">Acesse seus dados financeiros com seu e-mail e senha.</p>
       <div class="auth-message" id="auth-message" role="status" aria-live="polite" hidden></div>
       <form class="auth-form" id="login-form">
         <div class="field"><label for="login-email">E-mail</label><input id="login-email" type="email" autocomplete="username" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Informe um e-mail completo, como nome@dominio.com." required></div>
         <div class="field"><label for="login-password">Senha</label><input id="login-password" type="password" autocomplete="current-password" required></div>
         <button class="primary-button" type="submit">Entrar</button>
-        <div class="auth-links"><button type="button" data-auth-mode="recovery">Esqueci a senha</button><button type="button" data-auth-mode="activate">Tenho um código</button></div>
+        <div class="auth-access-options">
+          <div class="auth-links"><button type="button" data-auth-mode="activate">Primeiro acesso? Tenho um código</button><button type="button" data-auth-mode="recovery">Esqueci a senha</button></div>
+          <div class="auth-help">
+            <button class="auth-help-button" type="button" aria-label="Ajuda sobre primeiro acesso e recuperação" aria-describedby="auth-help-tooltip">?</button>
+            <div class="auth-help-tooltip" id="auth-help-tooltip" role="tooltip"><strong>Primeiro acesso:</strong> use o código de ativação entregue pelo administrador para criar sua senha. Se ainda não recebeu, peça o código ao administrador.<br><br><strong>Esqueceu a senha?</strong> use essa opção somente para uma conta já ativa. Um administrador aprova o pedido e entrega o código de recuperação; o aplicativo não envia e-mails.</div>
+          </div>
+        </div>
       </form>
       <form class="auth-form" id="setup-admin-form" hidden>
         <div class="field"><label for="setup-token">Token exibido no terminal do servidor</label><input id="setup-token" autocomplete="off" required></div>
@@ -236,8 +258,9 @@
           <div class="auth-message" id="admin-code-result" hidden><span id="admin-code-message"></span><br><code class="admin-code" id="admin-code"></code><button class="text-link" id="copy-admin-code" type="button">Copiar código</button></div>
         </section>
         <section class="panel page-panel" id="admin-recovery-section" hidden><div class="panel-heading"><div><h2>Solicitações de recuperação</h2><p>Aprove os pedidos e entregue o código temporário por um canal confiável. A recuperação de uma conta administradora precisa ser aprovada por outro administrador.</p></div><button class="secondary-button" id="refresh-recoveries" type="button">Atualizar</button></div><div class="settings-list" id="recovery-list"></div></section>
-        <section class="panel page-panel" id="personal-security-section" hidden><div class="panel-heading"><div><h2>Segurança da conta</h2><p>Senha pessoal criada na ativação. Em caso de perda, solicite a recuperação na tela de entrada.</p></div></div></section>
+        <section class="panel page-panel" id="personal-security-section" hidden><div class="panel-heading"><div><h2>Segurança da conta</h2><p>Altere sua senha em Minha conta. Se esqueceu a senha atual, solicite a recuperação na tela de entrada.</p></div></div></section>
       </section>
+      <footer class="site-footer">Criado por <a href="https://github.com/ViniciusLima-Usvi" target="_blank" rel="noopener noreferrer">Vinicius Lima</a></footer>
     </main>
   </div>
 
@@ -411,9 +434,17 @@
   </div>
   <div class="modal-backdrop" id="profile-modal-backdrop" role="presentation">
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
-      <div class="modal-head"><div><h2 id="profile-modal-title">Minha conta</h2><p>Perfil, papel de acesso e sessão atual.</p></div><button class="close-button" id="close-profile-modal" aria-label="Fechar">×</button></div>
+      <div class="modal-head"><div><h2 id="profile-modal-title">Minha conta</h2><p>Perfil, segurança e sessão atual.</p></div><button class="close-button" id="close-profile-modal" aria-label="Fechar">×</button></div>
       <div class="mini-card"><strong id="profile-modal-name">—</strong><small id="profile-modal-email">—</small><span class="category-pill" id="profile-modal-role">—</span></div>
-      <div class="modal-footer"><button type="button" class="secondary-button" id="profile-manage-users" hidden>Gerenciar usuários</button><button type="button" class="primary-button" id="logout-button">Sair da conta</button></div>
+      <form class="password-change-form" id="change-password-form" hidden>
+        <h3>Alterar senha</h3>
+        <div class="field"><label for="current-password">Senha atual</label><input id="current-password" type="password" autocomplete="current-password" required></div>
+        <div class="field"><label for="new-password">Nova senha (mínimo 12 caracteres)</label><input id="new-password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required></div>
+        <div class="field"><label for="confirm-new-password">Confirmar nova senha</label><input id="confirm-new-password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required></div>
+        <div class="auth-message" id="change-password-message" role="status" aria-live="polite" hidden></div>
+        <button class="primary-button" type="submit">Salvar nova senha</button>
+      </form>
+      <div class="modal-footer profile-modal-footer"><button type="button" class="secondary-button" id="profile-manage-users" hidden>Gerenciar usuários</button><button type="button" class="secondary-button" id="toggle-password-change" aria-expanded="false" aria-controls="change-password-form">Alterar senha</button><button type="button" class="primary-button" id="logout-button">Sair da conta</button></div>
     </section>
   </div>
   <div class="modal-backdrop" id="help-modal-backdrop" role="presentation">
@@ -460,7 +491,7 @@
         </article>
         <article class="help-item">
           <strong>Notificações, conta e acesso</strong>
-          <p>O sino mostra avisos e atalhos para a área relacionada. No computador, abra seu perfil no rodapé do menu lateral; no celular, use <b>Mais → Configurações → Minha conta</b> para conferir seu perfil ou sair. Administradores também podem gerenciar usuários e solicitações de recuperação em Configurações.</p>
+          <p>O sino mostra avisos e atalhos para a área relacionada. No computador, abra seu perfil no rodapé do menu lateral; no celular, use <b>Mais → Configurações → Minha conta</b> para conferir seu perfil, trocar a senha ou sair. Administradores também podem gerenciar usuários e solicitações de recuperação em Configurações.</p>
           <div class="help-actions"><button type="button" class="secondary-button" data-dialog-view="settings">Abrir configurações</button></div>
         </article>
       </div>

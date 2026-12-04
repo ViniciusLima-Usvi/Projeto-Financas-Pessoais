@@ -53,6 +53,9 @@
     .user-role-tag.admin { background: var(--green-soft); color: var(--green-dark); }
 
     .main { flex: 1; min-width: 0; max-width: 1600px; margin: 0 auto; padding: 0 40px 48px; }
+    .site-footer { margin-top: 22px; padding: 15px 0 2px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; text-align: center; }
+    .site-footer a { color: var(--green); font-weight: 650; text-decoration: none; }
+    .site-footer a:hover { text-decoration: underline; }
     .topbar { height: 78px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); margin-bottom: 31px; }
     .mobile-topbar-brand { display: none; }
     .breadcrumb { color: var(--muted); font-size: 12px; }
@@ -184,7 +187,7 @@
     .monthly-limit-progress i { display: block; height: 100%; border-radius: inherit; background: var(--green); }
     .monthly-limit-card.over-budget .monthly-limit-progress i { background: var(--red); }
     .tag-flow-chart { min-height: 120px; overflow-x: auto; }
-    .tag-flow-chart svg { display: block; width: 100%; max-width: 1100px; min-width: 330px; margin: 0 auto; overflow: visible; }
+    .tag-flow-chart svg { display: block; width: 100%; min-width: 330px; overflow: visible; }
     .tag-chart-gridline { stroke: var(--line); stroke-width: 1; }
     .tag-chart-axis-label { fill: var(--muted); font-size: 10px; }
     .tag-chart-current, .tag-chart-previous { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
@@ -241,6 +244,11 @@
     .mini-card span { color: var(--muted); font-size: 11px; }
     .mini-card strong { display: block; margin: 10px 0 6px; font-size: 18px; }
     .mini-card small { color: var(--muted); font-size: 10px; }
+    .password-change-form { margin-top: 17px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .password-change-form h3 { margin: 0 0 13px; font-size: 13px; }
+    .password-change-form .field { margin-bottom: 11px; }
+    .password-change-form .primary-button { width: 100%; margin-top: 3px; }
+    .profile-modal-footer { flex-wrap: wrap; }
     .progress { height: 6px; border-radius: 5px; background: #edf0ec; margin-top: 11px; overflow: hidden; }
     .progress i { display: block; height: 100%; border-radius: inherit; background: var(--green); }
     .section-table { margin-top: 17px; }
@@ -321,8 +329,15 @@
     .auth-description { color: var(--muted); line-height: 1.55; font-size: 12px; margin: 7px 0 19px; }
     .auth-form .field { margin-bottom: 14px; }
     .auth-form .primary-button { width: 100%; margin-top: 4px; }
-    .auth-links { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; }
+    .auth-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 16px; }
     .auth-links button { border: 0; padding: 0; background: transparent; color: var(--green); font-size: 11px; font-weight: 650; }
+    .auth-access-options { display: flex; align-items: center; gap: 9px; margin-top: 16px; }
+    .auth-access-options .auth-links { flex: 1; margin-top: 0; }
+    .auth-help { position: relative; flex: 0 0 auto; }
+    .auth-help-button { display: grid; width: 23px; height: 23px; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--green); font-size: 12px; font-weight: 700; }
+    .auth-help-button:hover, .auth-help-button:focus-visible { background: var(--green-soft); outline: none; }
+    .auth-help-tooltip { position: absolute; z-index: 40; right: 0; bottom: calc(100% + 9px); display: none; width: min(280px, calc(100vw - 48px)); padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow); font-size: 11px; line-height: 1.5; }
+    .auth-help:hover .auth-help-tooltip, .auth-help:focus-within .auth-help-tooltip { display: block; }
     .auth-message { padding: 10px 12px; margin: 0 0 15px; border-radius: 8px; background: var(--green-soft); color: var(--green-dark); font-size: 11px; line-height: 1.5; }
     .auth-message.error { background: var(--red-soft); color: var(--red); }
     .admin-code { display: inline-block; margin: 8px 0; padding: 9px 11px; border-radius: 7px; background: #f3f5f2; font-family: ui-monospace, monospace; font-size: 13px; overflow-wrap: anywhere; }
