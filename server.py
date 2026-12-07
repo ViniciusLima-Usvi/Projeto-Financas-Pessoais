@@ -94,16 +94,25 @@ def turso_row_factory(cursor, values):
     return dict(zip(columns, values))
 
 
-def connect_db():
+def connect_db(autocommit=False):
     if TURSO_DATABASE_URL:
         if turso_serverless is None:
             raise RuntimeError("O pacote turso_serverless não está instalado.")
         if not TURSO_AUTH_TOKEN:
             raise RuntimeError("TURSO_AUTH_TOKEN não foi configurado.")
-        connection = turso_serverless.connect(TURSO_DATABASE_URL, auth_token=TURSO_AUTH_TOKEN)
+        isolation_level = None if autocommit else "DEFERRED"
+        connection = turso_serverless.connect(
+            TURSO_DATABASE_URL,
+            auth_token=TURSO_AUTH_TOKEN,
+            isolation_level=isolation_level,
+        )
         connection.row_factory = turso_row_factory
         return connection
-    connection = sqlite3.connect(DATABASE_PATH, timeout=10)
+    connection = sqlite3.connect(
+        DATABASE_PATH,
+        timeout=10,
+        isolation_level=None if autocommit else "DEFERRED",
+    )
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
     connection.execute("PRAGMA busy_timeout = 10000")
@@ -1050,6 +1059,21 @@ class UsviHandler(BaseHTTPRequestHandler):
                 return
             with connect_db() as db:
                 if path == "/api/bootstrap":
+                    if self._session_token():
+                        try:
+                            user = self._current_user(db)
+                        except ApiError as error:
+                            if error.status != 401:
+                                raise
+                        else:
+                            self._send(200, {
+                                "setupRequired": False,
+                                "session": {
+                                    "user": user_public(user),
+                                    "finance": self._finance(db, user["id"]),
+                                },
+                            })
+                            return
                     admin = db.execute("SELECT 1 FROM users WHERE role = 'admin' LIMIT 1").fetchone()
                     self._send(200, {"setupRequired": admin is None})
                     return
@@ -1095,12 +1119,13 @@ class UsviHandler(BaseHTTPRequestHandler):
                     self._send(200, parse_import_file(content, filename))
                 return
             body = self._body()
+            if path == "/api/auth/login":
+                with connect_db(autocommit=True) as db:
+                    self._login(db, body)
+                return
             with connect_db() as db:
                 if path == "/api/setup/admin":
                     self._setup_admin(db, body)
-                    return
-                if path == "/api/auth/login":
-                    self._login(db, body)
                     return
                 if path == "/api/auth/logout":
                     self._logout(db)
@@ -1140,8 +1165,8 @@ class UsviHandler(BaseHTTPRequestHandler):
         try:
             self._check_origin()
             body = self._body()
-            with connect_db() as db:
-                if path == "/api/me/finance":
+            if path == "/api/me/finance":
+                with connect_db(autocommit=True) as db:
                     user = self._current_user(db)
                     data = valid_finance(body)
                     db.execute(
@@ -1150,7 +1175,8 @@ class UsviHandler(BaseHTTPRequestHandler):
                         (user["id"], json.dumps(data, ensure_ascii=False, separators=(",", ":"))),
                     )
                     self._send(200, {"ok": True})
-                    return
+                return
+            with connect_db() as db:
                 match = re.fullmatch(r"/api/admin/users/([A-Za-z0-9_-]+)", path)
                 if match:
                     self._update_user(db, match.group(1), body)
@@ -1210,7 +1236,15 @@ class UsviHandler(BaseHTTPRequestHandler):
         self._login_rate_limit()
         email = str(body.get("email") or "").strip().lower()
         password = body.get("password")
-        row = db.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+        row = db.execute(
+            """
+            SELECT users.*, finance_data.payload AS finance_payload
+            FROM users
+            LEFT JOIN finance_data ON finance_data.user_id = users.id
+            WHERE users.email = ?
+            """,
+            (email,),
+        ).fetchone()
         valid = bool(
             row
             and row["active"]
@@ -1225,8 +1259,10 @@ class UsviHandler(BaseHTTPRequestHandler):
         if not row["active"]:
             raise ApiError(403, "Esta conta está desativada.")
         LOGIN_FAILURES.pop(self.client_address[0], None)
+        finance_payload = row["finance_payload"]
+        finance = json.loads(finance_payload) if finance_payload is not None else empty_finance()
         cookie = self._issue_session(db, row["id"])
-        self._send(200, {"user": user_public(row), "finance": self._finance(db, row["id"])}, cookie)
+        self._send(200, {"user": user_public(row), "finance": finance}, cookie)
 
     def _logout(self, db):
         token = self._session_token()

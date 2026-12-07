@@ -283,7 +283,7 @@
         </div>
         <div class="field" id="entry-description-field"><label for="entry-description">Descrição *</label><input id="entry-description" name="description" placeholder="Ex.: Supermercado" required maxlength="70"></div>
         <div class="form-row">
-          <div class="field"><label for="entry-amount">Valor (R$) *</label><input id="entry-amount" name="amount" type="number" min="0.01" step="0.01" placeholder="0,00" required></div>
+          <div class="field"><label for="entry-amount">Valor (R$) *</label><input id="entry-amount" name="amount" type="text" inputmode="decimal" autocomplete="off" data-money placeholder="0,00" required></div>
           <div class="field" id="date-field"><label for="entry-date">Data *</label><input id="entry-date" name="date" type="date" required></div>
         </div>
         <div class="form-row">
@@ -303,7 +303,7 @@
       <div class="modal-head"><div><h2 id="credit-card-modal-title">Adicionar cartão</h2><p id="credit-card-modal-subtitle">Cadastre os dados do cartão e escolha como acompanhar a fatura.</p></div><button class="close-button" id="close-credit-card-modal" type="button" aria-label="Fechar">×</button></div>
       <form id="credit-card-form">
         <div class="field"><label for="credit-card-name">Nome do cartão</label><input id="credit-card-name" maxlength="60" placeholder="Ex.: Visa principal" required></div>
-        <div class="field"><label for="credit-card-limit">Limite (R$)</label><input id="credit-card-limit" type="number" min="0.01" step="0.01" required></div>
+        <div class="field"><label for="credit-card-limit">Limite (R$)</label><input id="credit-card-limit" type="text" inputmode="decimal" autocomplete="off" data-money required></div>
         <div class="form-row">
           <div class="field"><label for="credit-card-closing-day">Dia de fechamento</label><input id="credit-card-closing-day" type="number" min="1" max="31" step="1" required></div>
           <div class="field"><label for="credit-card-due-day">Dia de vencimento</label><input id="credit-card-due-day" type="number" min="1" max="31" step="1" required></div>
@@ -318,7 +318,7 @@
       <div class="modal-head"><div><h2 id="manual-invoice-modal-title">Informar fatura</h2><p>O valor registrado será usado no resumo deste cartão, sem criar compras no extrato.</p></div><button class="close-button" id="close-manual-invoice-modal" type="button" aria-label="Fechar">×</button></div>
       <form id="manual-invoice-form">
         <div class="field"><label for="manual-invoice-month">Mês da fatura</label><input id="manual-invoice-month" type="month" required></div>
-        <div class="field"><label for="manual-invoice-amount">Total da fatura (R$)</label><input id="manual-invoice-amount" type="number" min="0.01" step="0.01" required></div>
+        <div class="field"><label for="manual-invoice-amount">Total da fatura (R$)</label><input id="manual-invoice-amount" type="text" inputmode="decimal" autocomplete="off" data-money required></div>
         <div class="modal-footer"><button type="button" class="secondary-button" id="cancel-manual-invoice-modal">Cancelar</button><button type="submit" class="primary-button">Salvar fatura</button></div>
       </form>
     </section>
@@ -342,7 +342,7 @@
       <form id="card-payment-form">
         <div class="field"><label for="card-payment-account">Debitar da conta</label><select id="card-payment-account" required></select></div>
         <div class="form-row">
-          <div class="field"><label for="card-payment-amount">Valor (R$)</label><input id="card-payment-amount" type="number" min="0.01" step="0.01" required></div>
+          <div class="field"><label for="card-payment-amount">Valor (R$)</label><input id="card-payment-amount" type="text" inputmode="decimal" autocomplete="off" data-money required></div>
           <div class="field"><label for="card-payment-date">Data do pagamento</label><input id="card-payment-date" type="date" required></div>
         </div>
         <div class="modal-footer"><button type="button" class="secondary-button" id="cancel-card-payment-modal">Cancelar</button><button type="submit" class="primary-button">Confirmar pagamento</button></div>
@@ -382,10 +382,10 @@
       <div class="modal-head"><div><h2 id="planning-modal-title">Novo orçamento</h2><p id="planning-modal-subtitle">Defina um limite mensal para uma categoria.</p></div><button class="close-button" id="close-planning-modal" type="button" aria-label="Fechar">×</button></div>
       <form id="planning-form">
         <div class="field" id="budget-category-field"><label for="budget-category">Categoria</label><select id="budget-category" name="category"><option>Alimentação</option><option>Moradia</option><option>Transporte</option><option>Lazer</option><option>Saúde</option><option>Outros</option></select></div>
-        <div class="field" id="budget-limit-field"><label for="budget-limit">Limite mensal (R$)</label><input id="budget-limit" name="monthlyLimit" type="number" min="0.01" step="0.01" required><small class="field-hint" id="budget-limit-hint" hidden></small></div>
+        <div class="field" id="budget-limit-field"><label for="budget-limit">Limite mensal (R$)</label><input id="budget-limit" name="monthlyLimit" type="text" inputmode="decimal" autocomplete="off" data-money required><small class="field-hint" id="budget-limit-hint" hidden></small></div>
         <div class="field" id="goal-name-field" hidden><label for="goal-name">Nome da meta</label><input id="goal-name" name="goalName" maxlength="60" placeholder="Ex.: Reserva de emergência"></div>
-        <div class="field" id="goal-target-field" hidden><label for="goal-target">Valor desejado (R$)</label><input id="goal-target" name="targetAmount" type="number" min="0.01" step="0.01"></div>
-        <div class="field" id="goal-saved-field" hidden><label for="goal-saved">Valor já guardado (R$)</label><input id="goal-saved" name="savedAmount" type="number" min="0" step="0.01"><small class="field-hint" id="goal-saved-hint">Atualize este valor ao editar a meta.</small></div>
+        <div class="field" id="goal-target-field" hidden><label for="goal-target">Valor desejado (R$)</label><input id="goal-target" name="targetAmount" type="text" inputmode="decimal" autocomplete="off" data-money></div>
+        <div class="field" id="goal-saved-field" hidden><label for="goal-saved">Valor já guardado (R$)</label><input id="goal-saved" name="savedAmount" type="text" inputmode="decimal" autocomplete="off" data-money><small class="field-hint" id="goal-saved-hint">Atualize este valor ao editar a meta.</small></div>
         <div class="field" id="goal-deadline-field" hidden><label for="goal-deadline">Prazo</label><input id="goal-deadline" name="deadline" type="date"></div>
         <div class="modal-footer"><button type="button" class="secondary-button" id="cancel-planning-modal">Cancelar</button><button type="submit" class="primary-button" id="save-planning">Salvar</button></div>
       </form>
@@ -397,7 +397,7 @@
       <form id="tag-budget-form">
         <div class="field"><label for="tag-budget-kind">Tipo</label><select id="tag-budget-kind"><option value="expense">Limite de gastos</option><option value="income">Meta de receitas</option></select></div>
         <div class="field"><label for="tag-budget-tag">Tag</label><select id="tag-budget-tag" required></select></div>
-        <div class="field"><label for="tag-budget-amount" id="tag-budget-amount-label">Limite mensal (R$)</label><input id="tag-budget-amount" type="number" min="0.01" step="0.01" required></div>
+        <div class="field"><label for="tag-budget-amount" id="tag-budget-amount-label">Limite mensal (R$)</label><input id="tag-budget-amount" type="text" inputmode="decimal" autocomplete="off" data-money required></div>
         <div class="modal-footer"><button type="button" class="secondary-button" id="cancel-tag-budget-modal">Cancelar</button><button type="submit" class="primary-button" id="save-tag-budget">Salvar</button></div>
       </form>
     </section>
@@ -406,7 +406,7 @@
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="monthly-limit-modal-title">
       <div class="modal-head"><div><h2 id="monthly-limit-modal-title">Limite mensal de gastos</h2><p>Este limite considera o total das despesas do mês uma única vez, mesmo que um lançamento tenha várias tags.</p></div><button class="close-button" id="close-monthly-limit-modal" type="button" aria-label="Fechar">×</button></div>
       <form id="monthly-limit-form">
-        <div class="field"><label for="monthly-expense-limit">Limite geral (R$)</label><input id="monthly-expense-limit" type="number" min="0" step="0.01" required><small class="field-hint">Informe 0 para remover o limite geral.</small></div>
+        <div class="field"><label for="monthly-expense-limit">Limite geral (R$)</label><input id="monthly-expense-limit" type="text" inputmode="decimal" autocomplete="off" data-money required><small class="field-hint">Informe 0 para remover o limite geral.</small></div>
         <div class="modal-footer"><button type="button" class="secondary-button" id="cancel-monthly-limit-modal">Cancelar</button><button type="submit" class="primary-button">Salvar limite</button></div>
       </form>
     </section>

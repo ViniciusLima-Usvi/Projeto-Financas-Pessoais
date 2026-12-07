@@ -358,8 +358,10 @@
 
       async function refreshAdminData() {
         if (!currentUser || currentUser.role !== "admin") return;
-        const usersResponse = await apiRequest("/api/admin/users");
-        const requestsResponse = await apiRequest("/api/admin/recovery-requests");
+        const [usersResponse, requestsResponse] = await Promise.all([
+          apiRequest("/api/admin/users"),
+          apiRequest("/api/admin/recovery-requests")
+        ]);
         adminUsers = usersResponse.users;
         recoveryRequests = requestsResponse.requests;
         renderUsers();
@@ -431,15 +433,11 @@
             showAuthMode("setup");
             return;
           }
-          try {
-            await enterApp(await apiRequest("/api/me"));
-          } catch (error) {
-            if (error.message.includes("login") || error.message.includes("sessão")) {
-              showAuthMode("login");
-            } else {
-              throw error;
-            }
+          if (bootstrap.session) {
+            await enterApp(bootstrap.session);
+            return;
           }
+          showAuthMode("login");
         } catch (error) {
           showAuthMode("login", error.message, true);
         }
@@ -508,6 +506,58 @@
       function money(value) {
         return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
       }
+
+      function formatMoneyInput(input) {
+        const caret = input.selectionStart;
+        const originalLength = input.value.length;
+        const rawDigits = input.value.replace(/\D/g, "");
+        const digits = rawDigits.replace(/^0+(?=\d)/, "");
+        const rawDigitsBeforeCaret = input.value.slice(0, caret).replace(/\D/g, "").length;
+        if (!digits) {
+          input.value = "";
+          return;
+        }
+        const padded = digits.padStart(3, "0");
+        const whole = padded.slice(0, -2).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        input.value = whole + "," + padded.slice(-2);
+        if (caret !== null) {
+          let position = input.value.length;
+          if (caret !== originalLength) {
+            const leadingZeros = rawDigits.length - digits.length;
+            const digitsBeforeCaret = Math.max(0, rawDigitsBeforeCaret - leadingZeros);
+            const targetDigitCount = Math.min(digitsBeforeCaret + padded.length - digits.length, padded.length);
+            position = 0;
+            let countedDigits = 0;
+            while (position < input.value.length && countedDigits < targetDigitCount) {
+              if (/\d/.test(input.value[position])) countedDigits += 1;
+              position += 1;
+            }
+          }
+          input.setSelectionRange(position, position);
+        }
+      }
+
+      function setMoneyInput(id, value) {
+        const input = document.getElementById(id);
+        if (value === "" || value === null || value === undefined) {
+          input.value = "";
+          return;
+        }
+        const amount = Number(value);
+        if (!Number.isFinite(amount)) {
+          input.value = "";
+          return;
+        }
+        input.value = String(Math.round(Math.abs(amount) * 100));
+        formatMoneyInput(input);
+      }
+
+      function readMoneyInput(id) {
+        return Number(document.getElementById(id).value.replace(/\./g, "").replace(",", "."));
+      }
+
+      document.querySelectorAll("[data-money]").forEach((input) =>
+        input.addEventListener("input", () => formatMoneyInput(input)));
 
       function escapeHtml(value) {
         return String(value).replace(/[&<>"']/g, function (char) {
@@ -1630,7 +1680,7 @@
           ? "Atualize os dados do cartão."
           : "Cadastre os dados do cartão e escolha como acompanhar a fatura.";
         document.getElementById("credit-card-name").value = card ? card.name : "";
-        document.getElementById("credit-card-limit").value = card ? card.limit : "";
+        setMoneyInput("credit-card-limit", card ? card.limit : "");
         document.getElementById("credit-card-closing-day").value = card ? card.closingDay : "1";
         document.getElementById("credit-card-due-day").value = card ? card.dueDay : "10";
         const modeSelect = document.getElementById("credit-card-mode");
@@ -1651,7 +1701,7 @@
       async function saveCreditCard(event) {
         event.preventDefault();
         const name = document.getElementById("credit-card-name").value.trim();
-        const limit = Number(document.getElementById("credit-card-limit").value);
+        const limit = readMoneyInput("credit-card-limit");
         const closingDay = Number(document.getElementById("credit-card-closing-day").value);
         const dueDay = Number(document.getElementById("credit-card-due-day").value);
         const mode = document.getElementById("credit-card-mode").value;
@@ -1729,7 +1779,7 @@
         const invoice = state.cardInvoices.find((item) =>
           String(item.cardId) === String(manualInvoiceCardId) &&
           item.month === document.getElementById("manual-invoice-month").value);
-        document.getElementById("manual-invoice-amount").value = invoice ? invoice.amount : "";
+        setMoneyInput("manual-invoice-amount", invoice ? invoice.amount : "");
       }
 
       function closeManualInvoiceModal() {
@@ -1813,7 +1863,7 @@
         document.getElementById("card-payment-modal-subtitle").textContent =
           "Fatura de " + monthLabel(month) + " do cartão " + card.name + ". O pagamento não será contado como nova despesa.";
         const amountInput = document.getElementById("card-payment-amount");
-        amountInput.value = outstanding.toFixed(2);
+        setMoneyInput("card-payment-amount", outstanding);
         amountInput.max = outstanding.toFixed(2);
         document.getElementById("card-payment-date").value = localDateValue();
         document.getElementById("card-payment-modal-backdrop").classList.add("open");
@@ -1831,7 +1881,7 @@
         event.preventDefault();
         const card = getCardById(manualInvoiceCardId);
         const month = document.getElementById("manual-invoice-month").value;
-        const amount = Number(document.getElementById("manual-invoice-amount").value);
+        const amount = readMoneyInput("manual-invoice-amount");
         if (!card || card.mode !== "manual" || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month) ||
             !Number.isFinite(amount) || amount <= 0) {
           showToast("Informe um mês e um valor de fatura maior que zero.");
@@ -1869,7 +1919,7 @@
         const card = getCardById(activePaymentCardId);
         const accountName = document.getElementById("card-payment-account").value;
         const account = state.accounts.find((item) => item.name === accountName);
-        const amount = Number(document.getElementById("card-payment-amount").value);
+        const amount = readMoneyInput("card-payment-amount");
         const date = document.getElementById("card-payment-date").value;
         const invoice = card && getCardInvoiceData(card, activePaymentMonth);
         if (!card || !account || !invoice || !Number.isFinite(amount) || amount <= 0 ||
@@ -2039,7 +2089,7 @@
             return;
           }
           document.getElementById("entry-description").value = account.name;
-          document.getElementById("entry-amount").value = account.balance;
+          setMoneyInput("entry-amount", account.balance);
         }
         document.getElementById(type === "withdrawal" ? "withdrawal-asset" : "entry-description").focus();
       }
@@ -2159,7 +2209,7 @@
         document.getElementById("entry-expense-source").value = isCardPurchase ? "card" : "account";
         openModal(transaction.type, null, transaction.id);
         document.getElementById("entry-description").value = transaction.description;
-        document.getElementById("entry-amount").value = Math.abs(transaction.amount);
+        setMoneyInput("entry-amount", Math.abs(transaction.amount));
         document.getElementById("entry-date").value = transaction.date;
         if (isCardPurchase) {
           document.getElementById("entry-card").value = String(transaction.cardId);
@@ -2287,10 +2337,10 @@
           ? "Será somado ao valor atual de " + money(goal.savedAmount) + "."
           : "Atualize este valor ao editar a meta.";
         document.getElementById("budget-category").value = budget ? budget.category : "Alimentação";
-        document.getElementById("budget-limit").value = budget && !isBudgetIncrease ? budget.monthlyLimit : "";
+        setMoneyInput("budget-limit", budget && !isBudgetIncrease ? budget.monthlyLimit : "");
         document.getElementById("goal-name").value = goal ? goal.name : "";
-        document.getElementById("goal-target").value = goal ? goal.targetAmount : "";
-        document.getElementById("goal-saved").value = goal && !isGoalContribution ? goal.savedAmount : "";
+        setMoneyInput("goal-target", goal ? goal.targetAmount : "");
+        setMoneyInput("goal-saved", goal && !isGoalContribution ? goal.savedAmount : "");
         const nextYear = new Date();
         nextYear.setFullYear(nextYear.getFullYear() + 1);
         document.getElementById("goal-deadline").value = goal ? goal.deadline : localDateValue(nextYear);
@@ -2328,7 +2378,7 @@
         ).join("");
         document.getElementById("tag-budget-kind").value = budgetType;
         tagSelect.value = record ? record.tag : state.tags.includes(tagName) ? tagName : state.tags[0];
-        document.getElementById("tag-budget-amount").value = record ? record.monthlyLimit : "";
+        setMoneyInput("tag-budget-amount", record ? record.monthlyLimit : "");
         updateTagBudgetModalType();
         document.getElementById("tag-budget-modal-backdrop").classList.add("open");
         document.getElementById("tag-budget-kind").focus();
@@ -2359,7 +2409,7 @@
         event.preventDefault();
         const tag = document.getElementById("tag-budget-tag").value;
         const type = document.getElementById("tag-budget-kind").value;
-        const monthlyLimit = Number(document.getElementById("tag-budget-amount").value);
+        const monthlyLimit = readMoneyInput("tag-budget-amount");
         if (!state.tags.includes(tag) || !["expense", "income"].includes(type) ||
             !Number.isFinite(monthlyLimit) || monthlyLimit <= 0) {
           showToast("Selecione uma tag e informe um valor mensal maior que zero.");
@@ -2410,7 +2460,7 @@
       }
 
       function openMonthlyExpenseLimitModal() {
-        document.getElementById("monthly-expense-limit").value = Number(state.monthlyExpenseLimit) || 0;
+        setMoneyInput("monthly-expense-limit", Number(state.monthlyExpenseLimit) || 0);
         document.getElementById("monthly-limit-modal-backdrop").classList.add("open");
         document.getElementById("monthly-expense-limit").focus();
       }
@@ -2422,7 +2472,7 @@
 
       async function saveMonthlyExpenseLimit(event) {
         event.preventDefault();
-        const amount = Number(document.getElementById("monthly-expense-limit").value);
+        const amount = readMoneyInput("monthly-expense-limit");
         if (!Number.isFinite(amount) || amount < 0) {
           showToast("Informe um limite igual ou maior que zero.");
           return;
@@ -2451,7 +2501,7 @@
           const category = isBudgetIncrease
             ? state.budgets[index].category
             : document.getElementById("budget-category").value;
-          const amount = Number(document.getElementById("budget-limit").value);
+          const amount = readMoneyInput("budget-limit");
           const monthlyLimit = isBudgetIncrease
             ? Number(state.budgets[index].monthlyLimit) + amount
             : amount;
@@ -2488,7 +2538,7 @@
           }
           let goal;
           if (isGoalContribution) {
-            const amount = Number(document.getElementById("goal-saved").value);
+            const amount = readMoneyInput("goal-saved");
             if (index < 0 || !Number.isFinite(amount) || amount <= 0) {
               showToast("Informe um valor maior que zero para adicionar à meta.");
               return;
@@ -2501,8 +2551,8 @@
             }
           } else {
             const name = document.getElementById("goal-name").value.trim();
-            const targetAmount = Number(document.getElementById("goal-target").value);
-            const savedAmount = Number(document.getElementById("goal-saved").value);
+            const targetAmount = readMoneyInput("goal-target");
+            const savedAmount = readMoneyInput("goal-saved");
             const deadline = document.getElementById("goal-deadline").value;
             if (!name || name.length > 60 || !Number.isFinite(targetAmount) || targetAmount <= 0 ||
                 !Number.isFinite(savedAmount) || savedAmount < 0 || !deadline) {
@@ -3401,7 +3451,7 @@
           return;
         }
         if (!form.reportValidity()) return;
-        const amount = Number(document.getElementById("entry-amount").value);
+        const amount = readMoneyInput("entry-amount");
         if (!Number.isFinite(amount) || (entryType === "account" ? amount < 0 : amount <= 0)) {
           showToast(entryType === "account" ? "Informe um saldo igual ou maior que zero." : "Informe um valor maior que zero.");
           return;
