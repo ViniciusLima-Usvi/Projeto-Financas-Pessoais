@@ -168,13 +168,20 @@
         setAuthMessage(message, isError);
       }
 
-      async function saveState(previousState) {
+      async function saveState(previousState, saveButton) {
         if (!previousState) {
           showToast("Não foi possível salvar: estado anterior ausente.");
           return false;
         }
-        state.invoiceBalance = getInvoiceBalance();
+        const buttonLabel = saveButton ? saveButton.textContent : "";
+        const buttonWasDisabled = saveButton ? saveButton.disabled : false;
+        if (saveButton) {
+          saveButton.disabled = true;
+          saveButton.textContent = "Salvando...";
+          saveButton.setAttribute("aria-busy", "true");
+        }
         try {
+          state.invoiceBalance = getInvoiceBalance();
           await apiRequest("/api/me/finance", { method: "PUT", body: state });
           renderNotifications();
           return true;
@@ -183,6 +190,12 @@
           renderApplication();
           showToast("Não foi possível salvar: " + error.message);
           return false;
+        } finally {
+          if (saveButton) {
+            saveButton.textContent = buttonLabel;
+            saveButton.disabled = buttonWasDisabled;
+            saveButton.removeAttribute("aria-busy");
+          }
         }
       }
 
@@ -402,8 +415,16 @@
           if (isUnifiedClassification && (category !== transaction.category || (!hasStoredTags && !hasLegacyTag))) {
             needsClassificationSave = true;
           }
+          const card = transaction.type === "expense" && transaction.cardId
+            ? getCardById(transaction.cardId)
+            : null;
+          const account = card && card.mode === "tracked"
+            ? "Cartão · " + card.name
+            : transaction.account;
+          if (account !== transaction.account) needsClassificationSave = true;
           return Object.assign({}, transaction, {
             category,
+            account,
             tags: transactionTags(Object.assign({}, transaction, { category }))
           });
         });
@@ -571,11 +592,20 @@
       }
 
       function getTransactionAccountName(transaction) {
+        if (transaction.type === "expense" && transaction.cardId) return "";
         const account = String(transaction.account || "");
         const contributionSuffix = " → Carteira de investimentos";
         return transaction.type === "contribution" && account.endsWith(contributionSuffix)
           ? account.slice(0, -contributionSuffix.length)
           : account;
+      }
+
+      function getTransactionAccountLabel(transaction) {
+        if (transaction.type === "expense" && transaction.cardId) {
+          const card = getCardById(transaction.cardId);
+          if (card) return "Cartão · " + card.name;
+        }
+        return transaction.account || "Carteira";
       }
 
       function getInvestmentChange(transaction) {
@@ -715,8 +745,10 @@
       function renderTransactions(targetId, limit, monthKey) {
         const target = document.getElementById(targetId);
         const transactions = state.transactions
-          .filter((item) => !monthKey || String(item.date).slice(0, 7) === monthKey)
-          .sort((a, b) => b.date.localeCompare(a.date));
+          .map((item, index) => ({ item, index }))
+          .filter(({ item }) => !monthKey || String(item.date).slice(0, 7) === monthKey)
+          .sort((a, b) => b.item.date.localeCompare(a.item.date) || b.index - a.index)
+          .map(({ item }) => item);
         const rows = typeof limit === "number" ? transactions.slice(0, limit) : transactions;
         if (!rows.length) {
           target.innerHTML = monthKey
@@ -761,7 +793,7 @@
             const actions = item.type === "cardPayment"
               ? '<button type="button" class="secondary-button" data-transaction-action="delete" data-transaction-id="' + transactionId + '" aria-label="Excluir pagamento ' + description + '">Desfazer</button>'
               : '<button type="button" class="secondary-button" data-transaction-action="edit" data-transaction-id="' + transactionId + '" aria-label="Editar movimentação ' + description + '">Editar</button><button type="button" class="secondary-button" data-transaction-action="delete" data-transaction-id="' + transactionId + '" aria-label="Excluir movimentação ' + description + '">Excluir</button>';
-            return "<tr><td><div class=\"transaction-name\"><span class=\"transaction-icon\">" + icon + "</span><span>" + description + "<small class=\"transaction-sub\">" + details + "</small></span></div></td><td><span class=\"category-pill\">" + escapeHtml(item.category) + "</span></td><td>" + displayDate(escapeHtml(item.date)) + "</td><td>" + escapeHtml(item.account || "Carteira") + "</td><td class=\"amount " + signClass + "\">" + (item.amount > 0 ? "+ " : "− ") + money(Math.abs(item.amount)) + "</td><td class=\"transaction-actions-cell\"><div class=\"transaction-actions\">" + actions + "</div></td></tr>";
+            return "<tr><td><div class=\"transaction-name\"><span class=\"transaction-icon\">" + icon + "</span><span>" + description + "<small class=\"transaction-sub\">" + details + "</small></span></div></td><td><span class=\"category-pill\">" + escapeHtml(item.category) + "</span></td><td>" + displayDate(escapeHtml(item.date)) + "</td><td>" + escapeHtml(getTransactionAccountLabel(item)) + "</td><td class=\"amount " + signClass + "\">" + (item.amount > 0 ? "+ " : "− ") + money(Math.abs(item.amount)) + "</td><td class=\"transaction-actions-cell\"><div class=\"transaction-actions\">" + actions + "</div></td></tr>";
           }).join("") + "</tbody></table>";
       }
 
@@ -1735,7 +1767,7 @@
         } else {
           state.cards.push({ id: "card-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8), name, limit, closingDay, dueDay, mode });
         }
-        if (!await saveState(previous)) return;
+        if (!await saveState(previous, document.getElementById("save-credit-card"))) return;
         closeCreditCardModal();
         renderApplication();
         showToast(card ? "Cartão atualizado." : "Cartão adicionado.");
@@ -1908,7 +1940,7 @@
             amount
           });
         }
-        if (!await saveState(previous)) return;
+        if (!await saveState(previous, document.querySelector("#manual-invoice-form button[type='submit']"))) return;
         closeManualInvoiceModal();
         renderApplication();
         showToast("Fatura salva. Se já havia uma para esse mês, o valor foi atualizado.");
@@ -1944,7 +1976,7 @@
         };
         state.transactions.push(payment);
         adjustTransactionEffects(payment, 1);
-        if (!await saveState(previous)) return;
+        if (!await saveState(previous, document.getElementById("submit-card-payment"))) return;
         closeCardPaymentModal();
         renderApplication();
         renderCardInvoice();
@@ -3487,7 +3519,7 @@
             state.balance += amount;
             state.accounts.push({ name, balance: amount });
           }
-          if (!await saveState(previous)) return;
+          if (!await saveState(previous, document.getElementById("submit-entry"))) return;
           renderStats();
           renderAccounts();
           closeModal();
@@ -3601,7 +3633,7 @@
           state.transactions.push(transaction);
         }
         adjustTransactionEffects(transaction, 1);
-        if (!await saveState(previous)) return;
+        if (!await saveState(previous, document.getElementById("submit-entry"))) return;
         renderMonthOptions();
         renderTransactionMonthOptions();
         renderClassificationOptions();

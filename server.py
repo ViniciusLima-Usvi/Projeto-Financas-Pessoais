@@ -1166,14 +1166,26 @@ class UsviHandler(BaseHTTPRequestHandler):
             self._check_origin()
             body = self._body()
             if path == "/api/me/finance":
+                token = self._session_token()
+                if not token:
+                    raise ApiError(401, "Faça login para continuar.")
+                data = valid_finance(body)
+                payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
                 with connect_db(autocommit=True) as db:
-                    user = self._current_user(db)
-                    data = valid_finance(body)
-                    db.execute(
-                        "INSERT INTO finance_data(user_id, payload) VALUES(?, ?) "
-                        "ON CONFLICT(user_id) DO UPDATE SET payload = excluded.payload",
-                        (user["id"], json.dumps(data, ensure_ascii=False, separators=(",", ":"))),
-                    )
+                    saved = db.execute(
+                        """
+                        INSERT INTO finance_data(user_id, payload)
+                        SELECT sessions.user_id, ?
+                        FROM sessions
+                        JOIN users ON users.id = sessions.user_id
+                        WHERE sessions.token_hash = ? AND sessions.expires_at > ? AND users.active = 1
+                        ON CONFLICT(user_id) DO UPDATE SET payload = excluded.payload
+                        RETURNING user_id
+                        """,
+                        (payload, token_hash(token), int(time.time())),
+                    ).fetchone()
+                    if not saved:
+                        raise ApiError(401, "Sua sessão expirou. Entre novamente.")
                     self._send(200, {"ok": True})
                 return
             with connect_db() as db:
