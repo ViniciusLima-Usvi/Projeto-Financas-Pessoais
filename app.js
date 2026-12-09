@@ -434,17 +434,15 @@
         ));
         state.tags = allTags.slice(0, 100);
         if (JSON.stringify(registeredTags) !== JSON.stringify(state.tags)) needsClassificationSave = true;
-        try {
-          await refreshAdminData();
-        } catch (error) {
-          console.error("Falha ao carregar dados administrativos:", error);
-          showToast("Não foi possível carregar a administração: " + error.message);
-        }
-        // Persist the one-time normalization so old expenses and income stay classified after refresh.
-        if (needsClassificationSave) await saveState(previousState);
         renderApplication();
         document.body.classList.remove("auth-required");
         document.getElementById("auth-screen").hidden = true;
+        // Keep optional external requests from delaying the first app render.
+        if (needsClassificationSave) void saveState(previousState);
+        void refreshAdminData().catch((error) => {
+          console.error("Falha ao carregar dados administrativos:", error);
+          showToast("Não foi possível carregar a administração: " + error.message);
+        });
       }
 
       async function initializeApp() {
@@ -468,6 +466,20 @@
         event.preventDefault();
         const form = event.currentTarget;
         if (!form.reportValidity()) return;
+        const submitButton = form.querySelector('button[type="submit"]');
+        const originalButtonText = submitButton.textContent;
+        const loadingLabels = {
+          setup: "Criando conta...",
+          login: "Entrando...",
+          recovery: "Enviando...",
+          activate: "Criando senha...",
+          reset: "Redefinindo..."
+        };
+        submitButton.disabled = true;
+        submitButton.classList.add("is-loading");
+        submitButton.textContent = loadingLabels[mode];
+        submitButton.setAttribute("aria-busy", "true");
+        form.setAttribute("aria-busy", "true");
         const value = (id) => document.getElementById(id).value;
         try {
           if (mode === "setup") {
@@ -521,6 +533,12 @@
           }
         } catch (error) {
           showAuthMode(mode, error.message, true);
+        } finally {
+          submitButton.disabled = false;
+          submitButton.classList.remove("is-loading");
+          submitButton.textContent = originalButtonText;
+          submitButton.removeAttribute("aria-busy");
+          form.removeAttribute("aria-busy");
         }
       }
 
@@ -896,7 +914,7 @@
           monthTransactions.length + (monthTransactions.length === 1 ? " movimentação no período" : " movimentações no período");
         renderMonthlyFlowChart();
         renderTagBudgetDashboard();
-        renderTransactions("recent-transactions", undefined, selectedMonth);
+        renderTransactions("recent-transactions", 13, selectedMonth);
       }
 
       function renderCategoryBreakdown(type, month) {
@@ -3679,20 +3697,40 @@
       });
       document.getElementById("export-transactions").addEventListener("click", () => {
         const typeLabels = { expense: "Despesa", income: "Receita", contribution: "Aporte", withdrawal: "Retirada", cardPayment: "Pagamento de fatura" };
-        const header = ["Data", "Descrição", "Quem", "Pagamento", "Categoria", "Conta", "Tipo de movimentação", "Valor"];
+        const header = ["Data", "Descrição", "Tipo de movimentação", "Categoria", "Tags", "Conta / destino", "Quem", "Forma de pagamento", "Valor"];
         const transactions = statementTransactions();
-        const csvRows = transactions.map((item) => [
-          item.date,
-          item.description,
-          item.counterparty || "",
-          item.paymentMethod || "",
-          item.category,
-          item.account,
-          typeLabels[item.type] || "Não identificado",
-          item.amount
-        ]
-          .map((value) => '"' + String(value).replace(/"/g, '""') + '"').join(";"));
-        const blob = new Blob(["\ufeff" + [header.join(";")].concat(csvRows).join("\n")], { type: "text/csv;charset=utf-8" });
+        const csvCell = (value, numeric) => {
+          let text = String(value ?? "");
+          if (!numeric && /^[=+\-@\t\r]/.test(text)) text = "'" + text;
+          return '"' + text.replace(/"/g, '""') + '"';
+        };
+        const csvRows = transactions.map((item) => {
+          const dateParts = String(item.date || "").split("-");
+          const formattedDate = dateParts.length === 3
+            ? dateParts[2] + "/" + dateParts[1] + "/" + dateParts[0]
+            : item.date;
+          const amount = Number(item.amount);
+          const formattedAmount = Number.isFinite(amount)
+            ? amount.toLocaleString("pt-BR", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+                useGrouping: false
+              })
+            : "";
+          return [
+            csvCell(formattedDate),
+            csvCell(item.description),
+            csvCell(typeLabels[item.type] || "Não identificado"),
+            csvCell(item.category),
+            csvCell(transactionTags(item).join(", ")),
+            csvCell(getTransactionAccountLabel(item)),
+            csvCell(item.counterparty || ""),
+            csvCell(item.paymentMethod || ""),
+            csvCell(formattedAmount, true)
+          ].join(";");
+        });
+        const csvHeader = header.map((value) => csvCell(value)).join(";");
+        const blob = new Blob(["\ufeff" + [csvHeader].concat(csvRows).join("\r\n")], { type: "text/csv;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;

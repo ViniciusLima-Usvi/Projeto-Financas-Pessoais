@@ -101,6 +101,7 @@
     .monthly-summary-value { display: block; margin-top: 8px; font-size: 17px; font-weight: 700; letter-spacing: -.4px; }
     .stat-top { display: flex; align-items: center; justify-content: space-between; color: #737e78; font-size: 11px; font-weight: 550; }
     .stat-symbol { height: 28px; width: 28px; border-radius: 9px; display: grid; place-items: center; color: var(--green); background: #f0f6f1; font-size: 14px; }
+    .stat-symbol svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
     .stat-symbol-invoice { color: #bd665c; background: #f8ece9; }
     .stat-symbol-invested { color: #9a6b22; background: #f8f2e7; }
     .stat-value { display: block; font-size: clamp(19px, 2vw, 23px); font-weight: 700; letter-spacing: -.8px; margin: 12px 0 5px; }
@@ -330,6 +331,17 @@
     .auth-description { color: var(--muted); line-height: 1.55; font-size: 12px; margin: 7px 0 19px; }
     .auth-form .field { margin-bottom: 14px; }
     .auth-form .primary-button { width: 100%; margin-top: 4px; }
+    .auth-form .primary-button.is-loading { cursor: wait; }
+    .auth-form .primary-button.is-loading::before {
+      width: 13px;
+      height: 13px;
+      border: 2px solid rgba(255, 255, 255, .45);
+      border-top-color: #fff;
+      border-radius: 50%;
+      content: "";
+      animation: auth-spin .7s linear infinite;
+    }
+    @keyframes auth-spin { to { transform: rotate(360deg); } }
     .auth-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 16px; }
     .auth-links button { border: 0; padding: 0; background: transparent; color: var(--green); font-size: 11px; font-weight: 650; }
     .auth-access-options { display: flex; align-items: center; gap: 9px; margin-top: 16px; }
