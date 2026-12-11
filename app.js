@@ -23,6 +23,7 @@
       let selectedTagBudgetMonth = "";
       let selectedMonth = "";
       let selectedTransactionMonth = "";
+      let statementEmailCooldownUntil = 0;
       let toastTimer;
       let confirmationResolver = null;
       let confirmationReturnFocus = null;
@@ -104,7 +105,11 @@
         } catch (error) {
           throw new Error("Resposta inválida do servidor.");
         }
-        if (!response.ok) throw new Error(payload.error || payload.message || "Falha na requisição.");
+        if (!response.ok) {
+          const error = new Error(payload.error || payload.message || "Falha na requisição.");
+          error.retryAfter = payload.retryAfter;
+          throw error;
+        }
         return payload;
       }
 
@@ -3783,6 +3788,11 @@
       document.getElementById("send-statement-email").addEventListener("click", async (event) => {
         const button = event.currentTarget;
         const originalText = button.textContent;
+        const cooldownSeconds = Math.ceil((statementEmailCooldownUntil - Date.now()) / 1000);
+        if (cooldownSeconds > 0) {
+          showToast("Aguarde " + cooldownSeconds + " segundo(s) antes de enviar outro extrato.");
+          return;
+        }
         button.disabled = true;
         button.textContent = "Enviando...";
         try {
@@ -3796,12 +3806,38 @@
               }).format(new Date())
             }
           });
+          statementEmailCooldownUntil = Date.now() + 60 * 1000;
+          const updateCooldown = () => {
+            const remaining = Math.ceil((statementEmailCooldownUntil - Date.now()) / 1000);
+            if (remaining <= 0) {
+              button.disabled = false;
+              button.textContent = originalText;
+              return;
+            }
+            button.textContent = "Aguarde " + remaining + "s";
+            window.setTimeout(updateCooldown, 250);
+          };
+          updateCooldown();
           showToast("Extrato enviado para " + currentUser.email + ".");
         } catch (error) {
+          if (error.retryAfter) {
+            statementEmailCooldownUntil = Date.now() + Number(error.retryAfter) * 1000;
+            const updateCooldown = () => {
+              const remaining = Math.ceil((statementEmailCooldownUntil - Date.now()) / 1000);
+              if (remaining <= 0) {
+                button.disabled = false;
+                button.textContent = originalText;
+                return;
+              }
+              button.textContent = "Aguarde " + remaining + "s";
+              window.setTimeout(updateCooldown, 250);
+            };
+            updateCooldown();
+          } else {
+            button.disabled = false;
+            button.textContent = originalText;
+          }
           showToast("Não foi possível enviar o extrato: " + error.message);
-        } finally {
-          button.disabled = false;
-          button.textContent = originalText;
         }
       });
       document.getElementById("manage-categories").addEventListener("click", openClassificationModal);

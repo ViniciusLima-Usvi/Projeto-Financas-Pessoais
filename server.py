@@ -80,16 +80,18 @@ MAX_IMPORT_SHEETS = 50
 MAX_IMPORT_CELL_CHARS = 1000
 MAX_IMPORT_TOTAL_CHARS = 5 * 1024 * 1024
 PASSWORD_ITERATIONS = 600_000
+STATEMENT_EMAIL_COOLDOWN_SECONDS = 60
 DEFAULT_CATEGORIES = ["Alimentação", "Moradia", "Transporte", "Lazer", "Saúde", "Salário", "Outros"]
 EMAIL_PATTERN = re.compile(r"^[^@\s]{1,128}@[^@\s]{1,190}\.[^@\s]{2,64}$")
 LOGIN_FAILURES = {}
 
 
 class ApiError(Exception):
-    def __init__(self, status, message):
+    def __init__(self, status, message, retry_after=None):
         super().__init__(message)
         self.status = status
         self.message = message
+        self.retry_after = retry_after
 
 
 def turso_row_factory(cursor, values):
@@ -578,6 +580,10 @@ def init_db():
             CREATE TABLE IF NOT EXISTS settings (
                 key TEXT PRIMARY KEY,
                 value TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS statement_email_limits (
+                user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+                sent_at INTEGER NOT NULL
             );
             """
         )
@@ -1237,6 +1243,40 @@ def statement_pdf(transactions, cards, month, recipient_name, generated_at=None)
     return output.getvalue()
 
 
+def reserve_statement_email(db, user_id, now=None):
+    now = int(time.time()) if now is None else int(now)
+    row = db.execute(
+        """
+        INSERT INTO statement_email_limits(user_id, sent_at)
+        VALUES(?, ?)
+        ON CONFLICT(user_id) DO UPDATE SET sent_at = excluded.sent_at
+        WHERE statement_email_limits.sent_at <= ?
+        RETURNING user_id
+        """,
+        (user_id, now, now - STATEMENT_EMAIL_COOLDOWN_SECONDS),
+    ).fetchone()
+    if row:
+        return now
+    limit = db.execute(
+        "SELECT sent_at FROM statement_email_limits WHERE user_id = ?",
+        (user_id,),
+    ).fetchone()
+    sent_at = int(limit[0]) if limit else now - STATEMENT_EMAIL_COOLDOWN_SECONDS
+    retry_after = max(1, STATEMENT_EMAIL_COOLDOWN_SECONDS - (now - sent_at))
+    raise ApiError(
+        429,
+        f"Aguarde {retry_after} segundo(s) antes de enviar outro extrato.",
+        retry_after,
+    )
+
+
+def release_statement_email(db, user_id, sent_at):
+    db.execute(
+        "UPDATE statement_email_limits SET sent_at = 0 WHERE user_id = ? AND sent_at = ?",
+        (user_id, sent_at),
+    )
+
+
 def send_statement_email(recipient, recipient_name, month, transactions, cards, generated_at=None):
     username = os.environ.get("GMAIL_USER", "").strip()
     app_password = os.environ.get("GMAIL_APP_PASSWORD", "").replace(" ", "")
@@ -1447,7 +1487,12 @@ class UsviHandler(BaseHTTPRequestHandler):
         LOGIN_FAILURES.setdefault(key, []).append(time.time())
 
     def _respond_error(self, error):
-        self._send(error.status, {"error": error.message})
+        payload = {"error": error.message}
+        headers = None
+        if error.retry_after is not None:
+            payload["retryAfter"] = error.retry_after
+            headers = [("Retry-After", str(error.retry_after))]
+        self._send(error.status, payload, headers)
 
     def do_GET(self):
         path = self._request_path()
@@ -1525,6 +1570,36 @@ class UsviHandler(BaseHTTPRequestHandler):
                 with connect_db(autocommit=True) as db:
                     self._login(db, body)
                 return
+            if path == "/api/me/statement/email":
+                with connect_db(autocommit=True) as db:
+                    user = self._current_user(db)
+                    finance = self._finance(db, user["id"])
+                    month = str(body.get("month") or "").strip()
+                    if month and not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month):
+                        raise ApiError(400, "Mês do extrato inválido.")
+                    sent_at = reserve_statement_email(db, user["id"])
+                transactions = [
+                    item for item in finance["transactions"]
+                    if not month or str(item.get("date") or "").startswith(month)
+                ]
+                try:
+                    send_statement_email(
+                        user["email"],
+                        user["name"],
+                        month,
+                        transactions,
+                        finance["cards"],
+                        str(body.get("generatedAt") or "").strip() or None,
+                    )
+                except Exception:
+                    try:
+                        with connect_db(autocommit=True) as db:
+                            release_statement_email(db, user["id"], sent_at)
+                    except Exception:
+                        logging.exception("Falha ao liberar limite de envio de extrato")
+                    raise
+                self._send(200, {"message": "Extrato enviado por e-mail."})
+                return
             with connect_db() as db:
                 if path == "/api/setup/admin":
                     self._setup_admin(db, body)
@@ -1543,26 +1618,6 @@ class UsviHandler(BaseHTTPRequestHandler):
                     return
                 if path == "/api/auth/recovery/reset":
                     self._reset_password(db, body)
-                    return
-                if path == "/api/me/statement/email":
-                    user = self._current_user(db)
-                    finance = self._finance(db, user["id"])
-                    month = str(body.get("month") or "").strip()
-                    if month and not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month):
-                        raise ApiError(400, "Mês do extrato inválido.")
-                    transactions = [
-                        item for item in finance["transactions"]
-                        if not month or str(item.get("date") or "").startswith(month)
-                    ]
-                    send_statement_email(
-                        user["email"],
-                        user["name"],
-                        month,
-                        transactions,
-                        finance["cards"],
-                        str(body.get("generatedAt") or "").strip() or None,
-                    )
-                    self._send(200, {"message": "Extrato enviado por e-mail."})
                     return
                 if path == "/api/admin/users":
                     self._create_user(db, body)
