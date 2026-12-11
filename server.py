@@ -1826,11 +1826,11 @@ class UsviHandler(BaseHTTPRequestHandler):
             (email,),
         ).fetchone()
         if row:
-            pending = db.execute(
+            active_pending = db.execute(
                 "SELECT 1 FROM recovery_requests WHERE user_id = ? AND status = 'pending'",
                 (row["id"],),
             ).fetchone()
-            if not pending:
+            if not active_pending:
                 db.execute(
                     "INSERT INTO recovery_requests(user_id, status, created_at) VALUES(?, 'pending', ?)",
                     (row["id"], int(time.time())),
