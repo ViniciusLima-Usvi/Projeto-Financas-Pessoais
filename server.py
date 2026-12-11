@@ -1474,16 +1474,19 @@ class UsviHandler(BaseHTTPRequestHandler):
             return data
         return json.loads(row["payload"])
 
-    def _login_rate_limit(self):
+    def _login_failure_key(self, email):
+        return f"{self.client_address[0]}|{email}"
+
+    def _login_rate_limit(self, email):
         now = time.time()
-        key = self.client_address[0]
+        key = self._login_failure_key(email)
         attempts = [stamp for stamp in LOGIN_FAILURES.get(key, []) if now - stamp < 600]
         if len(attempts) >= 10:
             raise ApiError(429, "Muitas tentativas. Aguarde alguns minutos.")
         LOGIN_FAILURES[key] = attempts
 
-    def _record_login_failure(self):
-        key = self.client_address[0]
+    def _record_login_failure(self, email):
+        key = self._login_failure_key(email)
         LOGIN_FAILURES.setdefault(key, []).append(time.time())
 
     def _respond_error(self, error):
@@ -1722,8 +1725,8 @@ class UsviHandler(BaseHTTPRequestHandler):
         self._send(201, {"user": user_public(row), "finance": empty_finance()}, cookie)
 
     def _login(self, db, body):
-        self._login_rate_limit()
         email = str(body.get("email") or "").strip().lower()
+        self._login_rate_limit(email)
         password = body.get("password")
         row = db.execute(
             """
@@ -1743,11 +1746,11 @@ class UsviHandler(BaseHTTPRequestHandler):
             and verify_password(password, row["password_salt"], row["password_hash"])
         )
         if not valid:
-            self._record_login_failure()
+            self._record_login_failure(email)
             raise ApiError(401, "E-mail ou senha inválidos.")
         if not row["active"]:
             raise ApiError(403, "Esta conta está desativada.")
-        LOGIN_FAILURES.pop(self.client_address[0], None)
+        LOGIN_FAILURES.pop(self._login_failure_key(email), None)
         finance_payload = row["finance_payload"]
         finance = json.loads(finance_payload) if finance_payload is not None else empty_finance()
         cookie = self._issue_session(db, row["id"])
