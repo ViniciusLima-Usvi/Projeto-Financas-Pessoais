@@ -23,6 +23,8 @@ Em **Orçamento e metas**, use **Por categoria** para cadastrar limites mensais 
 
 Em **Extrato**, exporte as movimentações filtradas em CSV ou PDF. A opção PDF abre a impressão do navegador; escolha **Salvar como PDF** para baixar o relatório formatado.
 
+Para enviar o extrato por e-mail, use **Enviar por e-mail** em **Extrato**. O servidor envia o período filtrado em um arquivo PDF para o e-mail da conta conectada. Configure `GMAIL_USER` com o endereço Gmail e `GMAIL_APP_PASSWORD` com uma senha de app criada nas configurações de segurança do Google. Use `GMAIL_SMTP_HOST` e `GMAIL_SMTP_PORT` somente se precisar alterar o padrão (`smtp.gmail.com` e `587`). Essas variáveis ficam no `.env` local ou nas Environment Variables da Vercel; nunca coloque a senha de app no `app.js` ou no banco.
+
 Em **Configurações → Importar movimentações**, importe arquivos `.xlsx` ou `.csv` de até 5 MB. Em planilhas com várias abas, escolha uma aba ou importe todas as abas cujas colunas de movimentação sejam compatíveis. Os nomes das colunas são reconhecidos automaticamente quando possível e podem ser associados manualmente na prévia. Escolha a conta de destino e confira os registros antes de confirmar. Valores em **Receitas** e **Despesas** viram movimentações distintas; **Quem** e **Pagamento** ficam nos detalhes e na exportação CSV. Se não houver coluna de categoria, os registros usam **Outros** por padrão.
 
 Em **Configurações → Modo escuro**, alterne entre os temas claro e escuro. A preferência fica salva no navegador utilizado.

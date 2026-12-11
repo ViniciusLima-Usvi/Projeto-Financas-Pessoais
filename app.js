@@ -3780,6 +3780,30 @@
         }, { once: true });
         window.print();
       });
+      document.getElementById("send-statement-email").addEventListener("click", async (event) => {
+        const button = event.currentTarget;
+        const originalText = button.textContent;
+        button.disabled = true;
+        button.textContent = "Enviando...";
+        try {
+          await apiRequest("/api/me/statement/email", {
+            method: "POST",
+            body: {
+              month: selectedTransactionMonth,
+              generatedAt: new Intl.DateTimeFormat("pt-BR", {
+                dateStyle: "short",
+                timeStyle: "short"
+              }).format(new Date())
+            }
+          });
+          showToast("Extrato enviado para " + currentUser.email + ".");
+        } catch (error) {
+          showToast("Não foi possível enviar o extrato: " + error.message);
+        } finally {
+          button.disabled = false;
+          button.textContent = originalText;
+        }
+      });
       document.getElementById("manage-categories").addEventListener("click", openClassificationModal);
       document.getElementById("theme-toggle").addEventListener("click", toggleTheme);
       document.getElementById("theme-toggle-shortcut").addEventListener("click", toggleTheme);

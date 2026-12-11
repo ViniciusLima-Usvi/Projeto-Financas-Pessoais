@@ -11,12 +11,16 @@ import os
 import posixpath
 import re
 import secrets
+import smtplib
 import sqlite3
 import time
 import unicodedata
 import zipfile
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
+from email.mime.application import MIMEApplication
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -879,6 +883,404 @@ def valid_finance(payload):
     }
 
 
+def statement_pdf(transactions, cards, month, recipient_name, generated_at=None):
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import mm
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from reportlab.graphics.shapes import Drawing, Rect, String
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    from xml.sax.saxutils import escape
+
+    font_path = Path(__file__).resolve().parent / "reportlab-fonts" / "Vera.ttf"
+    if not font_path.is_file():
+        import reportlab
+        font_path = Path(reportlab.__file__).resolve().parent / "fonts" / "Vera.ttf"
+    pdfmetrics.registerFont(TTFont("UsviSans", str(font_path)))
+    bold_font_path = font_path.with_name("VeraBd.ttf")
+    if bold_font_path.is_file():
+        pdfmetrics.registerFont(TTFont("UsviSansBold", str(bold_font_path)))
+    else:
+        pdfmetrics.registerFont(TTFont("UsviSansBold", str(font_path)))
+
+    cards_by_id = {str(card.get("id") or ""): card.get("name", "") for card in cards}
+    month_names = (
+        "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+        "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+    )
+    period = month_names[int(month[5:7]) - 1] + " de " + month[:4] if month else "Todos os meses"
+    generated_at = generated_at or datetime.now().strftime("%d/%m/%Y, %H:%M")
+    output = io.BytesIO()
+    document = SimpleDocTemplate(
+        output,
+        pagesize=A4,
+        rightMargin=14 * mm,
+        leftMargin=14 * mm,
+        topMargin=14 * mm,
+        bottomMargin=14 * mm,
+        title=f"Extrato Usvi - {month or 'todos os meses'}",
+        author="Usvi",
+    )
+    styles = getSampleStyleSheet()
+    brand_name_style = ParagraphStyle(
+        "UsviBrandName",
+        parent=styles["Normal"],
+        fontName="UsviSansBold",
+        fontSize=15,
+        leading=18,
+        textColor=colors.HexColor("#183E31"),
+        alignment=TA_LEFT,
+    )
+    brand_tag_style = ParagraphStyle(
+        "UsviBrandTag",
+        parent=styles["Normal"],
+        fontName="UsviSans",
+        fontSize=8,
+        leading=10,
+        textColor=colors.HexColor("#738078"),
+        alignment=TA_LEFT,
+    )
+    title_style = ParagraphStyle(
+        "UsviTitle",
+        parent=styles["Title"],
+        fontName="UsviSansBold",
+        fontSize=22,
+        leading=26,
+        textColor=colors.HexColor("#183E31"),
+        alignment=TA_LEFT,
+    )
+    eyebrow_style = ParagraphStyle(
+        "UsviEyebrow",
+        parent=styles["Normal"],
+        fontName="UsviSansBold",
+        fontSize=8,
+        leading=10,
+        textColor=colors.HexColor("#27765E"),
+        alignment=TA_LEFT,
+    )
+    subtitle_style = ParagraphStyle(
+        "UsviSubtitle",
+        parent=styles["Normal"],
+        fontName="UsviSans",
+        fontSize=9,
+        leading=12,
+        textColor=colors.HexColor("#52666F"),
+    )
+    cell_style = ParagraphStyle(
+        "UsviCell",
+        parent=styles["Normal"],
+        fontName="UsviSans",
+        fontSize=7,
+        leading=9,
+        textColor=colors.HexColor("#173A4A"),
+    )
+    meta_style = ParagraphStyle(
+        "UsviMeta",
+        parent=styles["Normal"],
+        fontName="UsviSansBold",
+        fontSize=9,
+        leading=12,
+        textColor=colors.HexColor("#273A31"),
+        alignment=TA_RIGHT,
+    )
+    meta_secondary_style = ParagraphStyle(
+        "UsviMetaSecondary",
+        parent=styles["Normal"],
+        fontName="UsviSans",
+        fontSize=8,
+        leading=10,
+        textColor=colors.HexColor("#7B8780"),
+        alignment=TA_RIGHT,
+    )
+    month_style = ParagraphStyle(
+        "UsviMonth",
+        parent=styles["Normal"],
+        fontName="UsviSansBold",
+        fontSize=10,
+        leading=12,
+        textColor=colors.HexColor("#27765E"),
+        alignment=TA_LEFT,
+    )
+    empty_style = ParagraphStyle(
+        "UsviEmpty",
+        parent=styles["Normal"],
+        fontName="UsviSans",
+        fontSize=9,
+        leading=12,
+        textColor=colors.HexColor("#738078"),
+        alignment=TA_LEFT,
+    )
+    positive_style = ParagraphStyle(
+        "UsviPositive",
+        parent=cell_style,
+        textColor=colors.HexColor("#27765E"),
+    )
+    negative_style = ParagraphStyle(
+        "UsviNegative",
+        parent=cell_style,
+        textColor=colors.HexColor("#B94E42"),
+    )
+    summary_label_style = ParagraphStyle(
+        "UsviSummaryLabel",
+        parent=styles["Normal"],
+        fontName="UsviSans",
+        fontSize=7,
+        leading=9,
+        textColor=colors.HexColor("#748179"),
+    )
+    summary_value_style = ParagraphStyle(
+        "UsviSummaryValue",
+        parent=styles["Normal"],
+        fontName="UsviSansBold",
+        fontSize=9,
+        leading=11,
+        textColor=colors.HexColor("#263A31"),
+    )
+    summary_positive_style = ParagraphStyle(
+        "UsviSummaryPositive",
+        parent=summary_value_style,
+        textColor=colors.HexColor("#27765E"),
+    )
+    summary_negative_style = ParagraphStyle(
+        "UsviSummaryNegative",
+        parent=summary_value_style,
+        textColor=colors.HexColor("#B94E42"),
+    )
+    def money(value):
+        integer, decimal = f"{abs(value):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".").split(",")
+        return ("-" if value < 0 else "") + f"R$ {integer},{decimal}"
+
+    def total_for(kind):
+        return sum(abs(float(item.get("amount") or 0)) for item in transactions if item.get("type") == kind)
+
+    income = total_for("income")
+    expenses = total_for("expense")
+    contributions = total_for("contribution")
+    withdrawals = total_for("withdrawal")
+    card_payments = total_for("cardPayment")
+    result = income - expenses - contributions + withdrawals
+    summary = [
+        ("Movimentações", str(len(transactions))),
+        ("Receitas", money(income)),
+        ("Despesas", money(expenses)),
+        ("Aportes", money(contributions)),
+        ("Retiradas", money(withdrawals)),
+        ("Pagamentos de fatura", money(card_payments)),
+        ("Resultado do período", money(result)),
+    ]
+    summary_data = []
+    for index in range(0, len(summary), 5):
+        row = []
+        for label, value in summary[index:index + 5]:
+            value_style = (
+                summary_positive_style if label == "Receitas"
+                else summary_negative_style if label == "Despesas"
+                else summary_value_style
+            )
+            if label == "Resultado do período":
+                value_style = (
+                    summary_positive_style if result > 0
+                    else summary_negative_style if result < 0
+                    else summary_value_style
+                )
+            row.append([
+                Paragraph(escape(label), summary_label_style),
+                Spacer(1, 2 * mm),
+                Paragraph(escape(value), value_style),
+            ])
+        summary_data.append(row + [[] for _ in range(5 - len(row))])
+    summary_table = Table(summary_data, colWidths=[35 * mm] * 5, hAlign="LEFT")
+    summary_table.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#E0E8E3")),
+        ("INNERGRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#E0E8E3")),
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F7FAF8")),
+        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ("TOPPADDING", (0, 0), (-1, -1), 8),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+    ]))
+
+    ordered_transactions = [
+        item for _, item in sorted(
+            enumerate(transactions),
+            key=lambda pair: (str(pair[1].get("date") or ""), pair[0]),
+            reverse=True,
+        )
+    ]
+    groups = {}
+    for item in ordered_transactions:
+        groups.setdefault(str(item.get("date") or "")[:7], []).append(item)
+
+    def make_table(items):
+        table_data = [["Movimentação", "Categoria", "Data", "Conta / destino", "Valor"]]
+        for item in items:
+            kind = item.get("type")
+            card_id = str(item.get("cardId") or "")
+            account = cards_by_id.get(card_id, "") if kind in ("expense", "cardPayment") and card_id else item.get("account", "")
+            date = str(item.get("date") or "")
+            date_parts = date.split("-")
+            formatted_date = "/".join(reversed(date_parts)) if len(date_parts) == 3 else date
+            amount = float(item.get("amount") or 0)
+            details = [
+                "Aporte · não é despesa de consumo" if kind == "contribution"
+                else "Retirada · transferência da carteira, não é receita" if kind == "withdrawal"
+                else "Pagamento de fatura · não é nova despesa de consumo" if kind == "cardPayment"
+                else "Compra no cartão · compõe a fatura" if card_id
+                else "Entrada" if kind == "income"
+                else "Saída",
+                f"Quem: {item.get('counterparty')}" if item.get("counterparty") else "",
+                f"Pagamento: {item.get('paymentMethod')}" if item.get("paymentMethod") else "",
+                "Tags: " + ", ".join(item.get("tags", [])) if item.get("tags") else "",
+            ]
+            description = (
+                escape(str(item.get("description") or "")) +
+                "<br/><font size='7' color='#78857D'>" +
+                escape(" · ".join(filter(None, details))) + "</font>"
+            )
+            amount_style = positive_style if amount > 0 else negative_style
+            table_data.append([
+                Paragraph(description, cell_style),
+                Paragraph(escape(str(item.get("category") or "")), cell_style),
+                Paragraph(formatted_date, cell_style),
+                Paragraph(escape(str(account or "Carteira")), cell_style),
+                Paragraph(("+" if amount > 0 else "−") + " " + money(abs(amount)), amount_style),
+            ])
+        table = Table(
+            table_data,
+            colWidths=[58 * mm, 29 * mm, 20 * mm, 40 * mm, 35 * mm],
+            repeatRows=1,
+            hAlign="LEFT",
+        )
+        table.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#EDF4EF")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor("#456154")),
+            ("FONTNAME", (0, 0), (-1, 0), "UsviSans"),
+            ("FONTSIZE", (0, 0), (-1, 0), 7),
+            ("LEADING", (0, 0), (-1, 0), 9),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#E6ECE8")),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F7FAF8")]),
+            ("LEFTPADDING", (0, 0), (-1, -1), 5),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+            ("TOPPADDING", (0, 0), (-1, -1), 6),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ("ALIGN", (-1, 1), (-1, -1), "RIGHT"),
+        ]))
+        return table
+
+    mark = Drawing(26, 26)
+    mark.add(Rect(0, 0, 26, 26, rx=8, ry=8, fillColor=colors.HexColor("#27765E"), strokeColor=None))
+    mark.add(String(13, 7, "U", fontName="UsviSans", fontSize=16, fillColor=colors.white, textAnchor="middle"))
+    brand_table = Table(
+        [[mark, [Paragraph("Usvi", brand_name_style), Paragraph("Suas Finanças em equilíbrio", brand_tag_style)]]],
+        colWidths=[34, 148 * mm],
+        hAlign="LEFT",
+    )
+    brand_table.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        ("TOPPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+    ]))
+    header_table = Table(
+        [[
+            [
+                Paragraph("EXTRATO FINANCEIRO", eyebrow_style),
+                Paragraph("Movimentações", title_style),
+                Paragraph(f"Período: {period}", subtitle_style),
+            ],
+            [
+                Paragraph(escape(recipient_name), meta_style),
+                Paragraph(f"Gerado em {generated_at}", meta_secondary_style),
+            ],
+        ]],
+        colWidths=[120 * mm, 62 * mm],
+        hAlign="LEFT",
+    )
+    header_table.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "BOTTOM"),
+        ("LINEBELOW", (0, 0), (-1, -1), 2, colors.HexColor("#27765E")),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        ("TOPPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
+    ]))
+
+    story = [
+        brand_table,
+        Spacer(1, 5 * mm),
+        header_table,
+        Spacer(1, 4 * mm),
+        summary_table,
+        Spacer(1, 5 * mm),
+    ]
+    if not groups:
+        story.append(Paragraph("Nenhuma movimentação por aqui. Use “Novo lançamento” para começar.", empty_style))
+    for transaction_month, items in groups.items():
+        month_label = (
+            month_names[int(transaction_month[5:7]) - 1] + " de " + transaction_month[:4]
+            if re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", transaction_month)
+            else transaction_month
+        )
+        story.extend([
+            Paragraph(escape(month_label), month_style),
+            Spacer(1, 2 * mm),
+            make_table(items),
+            Spacer(1, 5 * mm),
+        ])
+    document.build(story)
+    return output.getvalue()
+
+
+def send_statement_email(recipient, recipient_name, month, transactions, cards, generated_at=None):
+    username = os.environ.get("GMAIL_USER", "").strip()
+    app_password = os.environ.get("GMAIL_APP_PASSWORD", "").replace(" ", "")
+    if not username or not app_password:
+        raise ApiError(503, "O envio por Gmail não está configurado no servidor.")
+    try:
+        port = int(os.environ.get("GMAIL_SMTP_PORT", "587"))
+    except ValueError:
+        raise ApiError(503, "A porta SMTP do Gmail é inválida.")
+    host = os.environ.get("GMAIL_SMTP_HOST", "smtp.gmail.com").strip() or "smtp.gmail.com"
+    period = month or "todos os meses"
+    message = MIMEMultipart()
+    message["From"] = f"Usvi <{username}>"
+    message["To"] = recipient
+    message["Subject"] = f"Extrato Usvi - {period}"
+    message.attach(MIMEText(
+        f"Olá, {recipient_name}.\n\n"
+        f"Segue em anexo o extrato financeiro referente a {period}.\n\n"
+        "Usvi — suas finanças em equilíbrio.",
+        "plain",
+        "utf-8",
+    ))
+    attachment = MIMEApplication(
+        statement_pdf(transactions, cards, month, recipient_name, generated_at),
+        _subtype="pdf",
+    )
+    attachment.add_header(
+        "Content-Disposition",
+        "attachment",
+        filename=f"extrato-usvi-{month or 'todos-os-meses'}.pdf",
+    )
+    message.attach(attachment)
+    try:
+        with smtplib.SMTP(host, port, timeout=15) as smtp:
+            smtp.ehlo()
+            smtp.starttls()
+            smtp.ehlo()
+            smtp.login(username, app_password)
+            smtp.sendmail(username, [recipient], message.as_string())
+    except (smtplib.SMTPException, OSError):
+        logging.exception("Falha ao enviar extrato por Gmail")
+        raise ApiError(502, "Não foi possível enviar o extrato por e-mail.")
+
+
 class UsviHandler(BaseHTTPRequestHandler):
     def _request_path(self):
         parsed = urlsplit(self.path)
@@ -1141,6 +1543,26 @@ class UsviHandler(BaseHTTPRequestHandler):
                     return
                 if path == "/api/auth/recovery/reset":
                     self._reset_password(db, body)
+                    return
+                if path == "/api/me/statement/email":
+                    user = self._current_user(db)
+                    finance = self._finance(db, user["id"])
+                    month = str(body.get("month") or "").strip()
+                    if month and not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month):
+                        raise ApiError(400, "Mês do extrato inválido.")
+                    transactions = [
+                        item for item in finance["transactions"]
+                        if not month or str(item.get("date") or "").startswith(month)
+                    ]
+                    send_statement_email(
+                        user["email"],
+                        user["name"],
+                        month,
+                        transactions,
+                        finance["cards"],
+                        str(body.get("generatedAt") or "").strip() or None,
+                    )
+                    self._send(200, {"message": "Extrato enviado por e-mail."})
                     return
                 if path == "/api/admin/users":
                     self._create_user(db, body)
