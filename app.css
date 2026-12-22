@@ -27,7 +27,8 @@
       background: #fff; border-right: 1px solid var(--line); display: flex; flex-direction: column;
     }
     .brand { display: flex; align-items: center; gap: 11px; padding: 0 12px 30px; }
-    .brand-mark { width: 32px; height: 32px; display: grid; place-items: center; color: #fff; background: var(--green); border-radius: 11px; font-size: 17px; font-weight: 700; }
+    .brand-mark { width: 32px; height: 32px; display: grid; place-items: center; overflow: hidden; border-radius: 11px; font-size: 17px; font-weight: 700; }
+    .brand-mark img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .brand-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
     .brand-name { font-size: 18px; font-weight: 750; letter-spacing: -.7px; }
     .brand-tagline { color: var(--muted); font-size: 10px; line-height: 1.2; white-space: nowrap; }
@@ -613,7 +614,7 @@
       body.statement-print-mode #view-transactions > .page-panel { margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; }
       body.statement-print-mode #all-transactions { overflow: visible !important; margin: 0 !important; }
       body.statement-print-mode .statement-print-brand { display: flex; align-items: center; gap: 9px; margin-bottom: 18px; }
-      body.statement-print-mode .statement-print-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 10px; background: #27765e !important; color: #fff !important; font-size: 16px; font-weight: 800; }
+      body.statement-print-mode .statement-print-mark { display: block; width: 34px; height: 34px; border-radius: 10px; object-fit: cover; }
       body.statement-print-mode .statement-print-brand strong { display: block; color: #183e31; font-size: 15px; }
       body.statement-print-mode .statement-print-brand small { display: block; margin-top: 2px; color: #738078; font-size: 8pt; }
       body.statement-print-mode .statement-print-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 2px solid #27765e; }
