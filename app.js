@@ -800,15 +800,29 @@
           });
           target.innerHTML = Array.from(groups.entries()).map(([month, items]) =>
             '<section class="transaction-month-group"><h3 class="transaction-month-heading">' + escapeHtml(monthLabel(month)) +
-            '</h3>' + renderTransactionTable(items) + '</section>'
+           '</h3>' + renderTransactionDateGroups(items) + '</section>'
           ).join("");
           return;
         }
-        target.innerHTML = renderTransactionTable(rows);
+        target.innerHTML = renderTransactionDateGroups(rows);
+       }
+
+       function renderTransactionDateGroups(rows) {
+        const groups = new Map();
+        rows.forEach((item) => {
+          const key = String(item.date);
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(item);
+        });
+        return Array.from(groups.entries()).map(([date, items]) =>
+          '<section class="transaction-date-group"><h4 class="transaction-date-heading">' +
+          '<time datetime="' + escapeHtml(date) + '">' + escapeHtml(dateLabel(date)) + '</time>' +
+          '</h4>' + renderTransactionTable(items) + '</section>'
+        ).join("");
       }
 
       function renderTransactionTable(rows) {
-        return '<table class="transactions-table"><thead><tr><th>Movimentação</th><th>Categoria</th><th>Data</th><th>Conta / destino</th><th style="text-align:right">Valor</th><th>Ações</th></tr></thead><tbody>' +
+        return '<table class="transactions-table"><thead><tr><th>Movimentação</th><th>Conta / destino</th><th style="text-align:right">Valor</th><th>Ações</th></tr></thead><tbody>' +
           rows.map((item) => {
             const tags = transactionTags(item);
             const icon = item.type === "income" || item.type === "withdrawal" ? "↙" : item.type === "contribution" ? "◈" : "↗";
@@ -826,13 +840,24 @@
                     item.cardId ? "Compra no cartão · compõe a fatura" :
                   item.type === "income" ? "Entrada" : "Saída",
               item.counterparty ? "Quem: " + escapeHtml(item.counterparty) : "",
-              item.paymentMethod ? "Pagamento: " + escapeHtml(item.paymentMethod) : "",
-              tags.length ? "Tags: " + tags.map(escapeHtml).join(", ") : ""
+              item.paymentMethod ? "Pagamento: " + escapeHtml(item.paymentMethod) : ""
             ].filter(Boolean).join(" · ");
+            const accountLabel = escapeHtml(getTransactionAccountLabel(item));
+            const categoryName = String(item.category || "").trim();
+            const categoryKey = categoryName.toLocaleLowerCase("pt-BR");
+            const additionalTags = tags.filter((tag) =>
+              String(tag).trim().toLocaleLowerCase("pt-BR") !== categoryKey);
+            const metadata = [
+              '<span class="category-pill">' + escapeHtml(categoryName) + '</span>',
+              additionalTags.length
+                ? '<span class="transaction-tags">Tags: ' + additionalTags.map(escapeHtml).join(", ") + '</span>'
+                : "",
+              '<span class="transaction-account-mobile">Conta: ' + accountLabel + '</span>'
+            ].filter(Boolean).join("");
             const actions = item.type === "cardPayment"
               ? '<button type="button" class="secondary-button" data-transaction-action="delete" data-transaction-id="' + transactionId + '" aria-label="Excluir pagamento ' + description + '">Desfazer</button>'
               : '<button type="button" class="secondary-button" data-transaction-action="edit" data-transaction-id="' + transactionId + '" aria-label="Editar movimentação ' + description + '">Editar</button><button type="button" class="secondary-button" data-transaction-action="delete" data-transaction-id="' + transactionId + '" aria-label="Excluir movimentação ' + description + '">Excluir</button>';
-            return "<tr><td><div class=\"transaction-name\"><span class=\"transaction-icon" + iconClass + "\">" + iconHtml + "</span><span>" + description + "<small class=\"transaction-sub\">" + details + "</small></span></div></td><td><span class=\"category-pill\">" + escapeHtml(item.category) + "</span></td><td>" + displayDate(escapeHtml(item.date)) + "</td><td>" + escapeHtml(getTransactionAccountLabel(item)) + "</td><td class=\"amount " + signClass + "\">" + (item.amount > 0 ? "+ " : "− ") + money(Math.abs(item.amount)) + "</td><td class=\"transaction-actions-cell\"><div class=\"transaction-actions\">" + actions + "</div></td></tr>";
+            return "<tr><td><div class=\"transaction-name\"><span class=\"transaction-icon" + iconClass + "\">" + iconHtml + "</span><span class=\"transaction-copy\"><span class=\"transaction-title\">" + description + "</span><small class=\"transaction-sub\">" + details + "</small><span class=\"transaction-meta\">" + metadata + "</span></span></div></td><td>" + accountLabel + "</td><td class=\"amount " + signClass + "\">" + (item.amount > 0 ? "+ " : "− ") + money(Math.abs(item.amount)) + "</td><td class=\"transaction-actions-cell\"><div class=\"transaction-actions\">" + actions + "</div></td></tr>";
           }).join("") + "</tbody></table>";
       }
 
@@ -851,6 +876,14 @@
         const parts = monthKey.split("-");
         const date = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
         const label = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(date);
+        return label.charAt(0).toUpperCase() + label.slice(1);
+      }
+
+      function dateLabel(dateValue) {
+        const parts = String(dateValue).split("-").map(Number);
+        if (parts.length !== 3 || parts.some((part) => !Number.isFinite(part))) return dateValue;
+        const date = new Date(parts[0], parts[1] - 1, parts[2]);
+        const label = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long" }).format(date);
         return label.charAt(0).toUpperCase() + label.slice(1);
       }
 
