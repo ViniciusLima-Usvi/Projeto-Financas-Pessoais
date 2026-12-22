@@ -1543,10 +1543,21 @@ class UsviHandler(BaseHTTPRequestHandler):
                         SELECT recovery_requests.id, recovery_requests.status, recovery_requests.created_at,
                                users.id AS user_id, users.name, users.email, users.role
                         FROM recovery_requests JOIN users ON users.id = recovery_requests.user_id
-                        WHERE recovery_requests.status IN ('pending', 'approved')
+                        WHERE recovery_requests.status = 'pending'
+                           OR (
+                               recovery_requests.status = 'approved'
+                               AND EXISTS (
+                                   SELECT 1
+                                   FROM one_time_codes
+                                   WHERE one_time_codes.recovery_request_id = recovery_requests.id
+                                     AND one_time_codes.purpose = 'recovery'
+                                     AND one_time_codes.used_at IS NULL
+                                     AND one_time_codes.expires_at > ?
+                               )
+                           )
                         ORDER BY recovery_requests.created_at
                         """
-                    ).fetchall()
+                    , (int(time.time()),)).fetchall()
                     self._send(200, {"requests": [dict(row) for row in rows]})
                     return
             self._send(404, {"error": "Rota não encontrada."})

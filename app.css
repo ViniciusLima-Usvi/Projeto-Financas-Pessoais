@@ -144,14 +144,18 @@
     .transaction-month-group + .transaction-month-group { margin-top: 22px; padding-top: 15px; border-top: 1px solid var(--line); }
     .transaction-month-heading { margin: 0 0 8px; color: var(--green-dark); font-size: 12px; font-weight: 700; }
     table { border-collapse: collapse; width: 100%; min-width: 540px; }
-    th { color: #98a19b; font-size: 9px; text-transform: uppercase; letter-spacing: .65px; font-weight: 650; text-align: left; padding: 11px 8px; border-bottom: 1px solid var(--line); }
-    td { padding: 12px 8px; border-bottom: 1px solid #f0f1ee; font-size: 11px; white-space: nowrap; }
+    th { color: #7f8b84; font-size: 10px; text-transform: uppercase; letter-spacing: .65px; font-weight: 700; text-align: left; padding: 12px 9px; border-bottom: 1px solid var(--line); }
+    td { padding: 14px 9px; border-bottom: 1px solid #f0f1ee; font-size: 13px; white-space: nowrap; }
     tbody tr:last-child td { border-bottom: 0; }
-    .transaction-name { display: flex; align-items: center; gap: 9px; font-weight: 600; }
-    .transaction-icon { height: 28px; width: 28px; display: grid; place-items: center; border-radius: 9px; background: #f5f6f3; color: #69756e; }
-    .transaction-sub { display: block; color: #98a19b; font-weight: 400; font-size: 9px; margin-top: 3px; }
-    .amount { text-align: right; font-weight: 650; }
-    .category-pill { padding: 5px 8px; border-radius: 20px; background: #f6f7f5; color: #76817a; font-size: 9px; }
+    tbody tr:hover td { background: #fafcf9; }
+    .transaction-name { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 650; }
+    .transaction-icon { height: 34px; width: 34px; display: grid; place-items: center; border-radius: 11px; background: #f5f6f3; color: #69756e; font-size: 18px; font-weight: 700; }
+    .transaction-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .transaction-icon.expense { background: #fdecec; color: #c84a4a; }
+    .transaction-icon.income { background: #e7f3eb; color: #27765e; }
+    .transaction-sub { display: block; color: #7f8b84; font-weight: 400; font-size: 11px; line-height: 1.35; margin-top: 4px; }
+    .amount { text-align: right; font-size: 14px; font-weight: 700; }
+    .category-pill { padding: 6px 9px; border-radius: 20px; background: #f6f7f5; color: #66716b; font-size: 11px; }
     .view { display: none; }
     .view.active { display: block; }
     .page-panel { margin-top: 15px; }
@@ -276,6 +280,7 @@
     .mobile-nav { display: none; }
     .modal-backdrop { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(26, 34, 30, .38); }
     .modal-backdrop.open { display: flex; }
+    #classification-modal-backdrop.open { z-index: 20; }
     .confirmation-backdrop { z-index: 15; }
     .modal { width: min(100%, 470px); background: white; border-radius: 15px; padding: 24px; box-shadow: var(--shadow); max-height: 90vh; overflow-y: auto; }
     .info-modal { width: min(100%, 560px); }
@@ -312,6 +317,7 @@
     .field label { display: block; font-size: 10px; font-weight: 650; color: #5e6a63; margin-bottom: 6px; }
     .field input, .field select { width: 100%; border: 1px solid #e3e7e2; border-radius: 8px; background: #fff; color: var(--ink); padding: 10px 11px; outline: none; }
     .field input:focus, .field select:focus { border-color: #85b29a; box-shadow: 0 0 0 3px #e9f3ec; }
+    option.add-classification-option { background: #e7f3eb; color: #21644d; font-weight: 700; }
     .password-input { position: relative; }
     .password-input input { padding-right: 72px; }
     .password-toggle { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); border: 0; border-radius: 6px; padding: 6px; background: transparent; color: var(--green); font-size: 10px; font-weight: 700; }
@@ -521,6 +527,9 @@
     :root[data-theme="dark"] .bar-group.current .bar.out { background: #d98778; }
     :root[data-theme="dark"] .bar-label,
     :root[data-theme="dark"] .transaction-sub { color: #a2afa7; }
+    :root[data-theme="dark"] tbody tr:hover td { background: #1e2923; }
+    :root[data-theme="dark"] .transaction-icon.expense { background: #442729; color: #ff8585; }
+    :root[data-theme="dark"] .transaction-icon.income { background: #24483a; color: #72c99d; }
     :root[data-theme="dark"] .donut { background: conic-gradient(#27765e 0 43%, #638a70 43% 69%, #9a773c 69% 86%, #526257 86% 100%); }
     :root[data-theme="dark"] .transaction-month-heading { color: #70c49a; }
     :root[data-theme="dark"] th { color: #a2afa7; }
@@ -533,6 +542,7 @@
     :root[data-theme="dark"] .type-switch button { color: #a2afa7; }
     :root[data-theme="dark"] .field input:focus,
     :root[data-theme="dark"] .field select:focus { border-color: #5da77f; box-shadow: 0 0 0 3px rgba(93, 167, 127, .18); }
+    :root[data-theme="dark"] option.add-classification-option { background: #24483a; color: #b9e3cc; }
     :root[data-theme="dark"] .field-label { color: var(--muted); }
     :root[data-theme="dark"] .password-toggle:hover { background: #26332c; }
     :root[data-theme="dark"] .notification-empty { background: #202c25; }

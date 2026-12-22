@@ -351,17 +351,17 @@
   </div>
   <div class="modal-backdrop" id="classification-modal-backdrop" role="presentation">
     <section class="modal classification-modal" role="dialog" aria-modal="true" aria-labelledby="classification-modal-title">
-      <div class="modal-head"><div><h2 id="classification-modal-title">Categorias e tags</h2><p>Organize as opções usadas nos seus lançamentos.</p></div><button class="close-button" id="close-classification-modal" type="button" aria-label="Fechar">×</button></div>
-      <section class="classification-section" aria-labelledby="categories-title">
-        <h3 id="categories-title">Categorias</h3>
-        <form class="classification-form" id="category-form"><div class="field"><label for="new-category">Nova categoria</label><input id="new-category" maxlength="60" placeholder="Ex.: Educação" required></div><button class="primary-button" type="submit">Adicionar</button></form>
-        <div class="classification-list" id="category-list"></div>
+      <div class="modal-head"><div><h2 id="classification-modal-title">Categoria/Tags</h2><p>Adicione e organize os nomes usados nos seus lançamentos.</p></div><button class="close-button" id="close-classification-modal" type="button" aria-label="Fechar">×</button></div>
+      <section class="classification-section" aria-labelledby="classification-add-title">
+        <h3 id="classification-add-title">Adicionar nome</h3>
+        <form class="classification-form" id="classification-form">
+          <div class="field"><label for="new-classification">Nome</label><input id="new-classification" maxlength="80" placeholder="Ex.: Educação ou Recorrente" required></div>
+          <button class="primary-button" type="submit">Adicionar</button>
+        </form>
       </section>
-      <section class="classification-section" aria-labelledby="tags-title">
-        <h3 id="tags-title">Tags</h3>
-        <p>As opções de categoria e tags são reunidas no campo Categoria/Tags dos lançamentos.</p>
-        <form class="classification-form" id="tag-form"><div class="field"><label for="new-tag">Nova tag</label><input id="new-tag" maxlength="80" placeholder="Ex.: Recorrente" required></div><button class="primary-button" type="submit">Adicionar</button></form>
-        <div class="classification-list" id="tag-list"></div>
+      <section class="classification-section" aria-labelledby="classification-list-title">
+        <h3 id="classification-list-title">Nomes cadastrados</h3>
+        <div class="classification-list" id="classification-list"></div>
       </section>
       <div class="modal-footer"><button type="button" class="secondary-button" id="done-classification">Concluir</button></div>
     </section>

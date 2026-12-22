@@ -18,6 +18,7 @@
       let planningType = null;
       let editingBudgetId = null;
       let editingGoalId = null;
+      let classificationReturnTarget = null;
       let editingTagBudgetId = null;
       let activeTagBudgetType = "expense";
       let selectedTagBudgetMonth = "";
@@ -258,88 +259,100 @@
             option.textContent = category;
             select.appendChild(option);
           });
+          if (id === "entry-category") {
+            const addOption = document.createElement("option");
+            addOption.value = "__add_classification__";
+            addOption.textContent = "＋ Adicionar nova tag";
+            addOption.className = "add-classification-option";
+            select.appendChild(addOption);
+          }
           select.value = options.includes(selected) ? selected : options.includes(fallback) ? fallback : options[0];
+          if (id === "entry-category") select.dataset.previousValue = select.value;
         });
       }
 
       function renderClassificationManager() {
-        const renderList = (type, items, listId) => {
-          const list = document.getElementById(listId);
-          list.replaceChildren();
-          if (!items.length) {
-            const empty = document.createElement("div");
-            empty.className = "empty-note";
-            empty.textContent = type === "category" ? "Nenhuma categoria cadastrada." : "Nenhuma tag cadastrada.";
-            list.appendChild(empty);
-            return;
+        const list = document.getElementById("classification-list");
+        list.replaceChildren();
+        const items = uniqueNames(state.categories.concat(state.tags));
+        if (!items.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-note";
+          empty.textContent = "Nenhum nome cadastrado.";
+          list.appendChild(empty);
+          return;
+        }
+        items.forEach((name) => {
+          const inUse = state.transactions.some((transaction) =>
+            transaction.category === name || transactionTags(transaction).includes(name)) ||
+            state.budgets.some((budget) => budget.category === name) ||
+            state.tagBudgets.some((budget) => budget.tag === name);
+          const row = document.createElement("div");
+          row.className = "classification-row";
+          const label = document.createElement("div");
+          const title = document.createElement("strong");
+          title.textContent = name;
+          label.appendChild(title);
+          if (inUse) {
+            const note = document.createElement("small");
+            note.textContent = "Em uso";
+            label.appendChild(note);
           }
-          items.forEach((name) => {
-            const inUse = type === "category"
-              ? state.transactions.some((transaction) => transaction.category === name) ||
-                state.budgets.some((budget) => budget.category === name)
-              : state.transactions.some((transaction) => transactionTags(transaction).includes(name)) ||
-                state.tagBudgets.some((budget) => budget.tag === name);
-            const row = document.createElement("div");
-            row.className = "classification-row";
-            const label = document.createElement("div");
-            const title = document.createElement("strong");
-            title.textContent = name;
-            label.appendChild(title);
-            if (inUse) {
-              const note = document.createElement("small");
-              note.textContent = "Em uso";
-              label.appendChild(note);
-            }
-            const remove = document.createElement("button");
-            remove.type = "button";
-            remove.className = "secondary-button";
-            remove.textContent = "Remover";
-            remove.disabled = inUse || type === "category" && items.length === 1;
-            remove.dataset.classificationDelete = type;
-            remove.dataset.classificationName = name;
-            remove.setAttribute("aria-label", "Remover " + name);
-            if (type === "category" && items.length === 1) remove.title = "Mantenha pelo menos uma categoria.";
-            row.append(label, remove);
-            list.appendChild(row);
-          });
-        };
-        renderList("category", state.categories, "category-list");
-        renderList("tag", state.tags, "tag-list");
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "secondary-button";
+          remove.textContent = "Remover";
+          remove.disabled = inUse || state.categories.length === 1 && state.categories.includes(name);
+          remove.dataset.classificationDelete = "unified";
+          remove.dataset.classificationName = name;
+          remove.setAttribute("aria-label", "Remover " + name);
+          if (state.categories.length === 1 && state.categories.includes(name)) {
+            remove.title = "Mantenha pelo menos um nome.";
+          }
+          row.append(label, remove);
+          list.appendChild(row);
+        });
       }
 
-      function openClassificationModal() {
+      function openClassificationModal(target) {
         renderClassificationOptions();
         renderClassificationManager();
+        classificationReturnTarget = target === "entry" || target === "tag-budget" ? target : null;
         document.getElementById("classification-modal-backdrop").classList.add("open");
-        document.getElementById("new-category").focus();
+        document.getElementById("new-classification").focus();
       }
 
       function closeClassificationModal() {
         document.getElementById("classification-modal-backdrop").classList.remove("open");
       }
 
-      async function addClassification(type, value) {
+      async function addClassification(value) {
         const name = value.trim();
-        const maxLength = type === "category" ? 60 : 80;
-        const items = type === "category" ? state.categories : state.tags;
-        if (!name || name.length > maxLength) {
-          showToast("Informe um nome válido com até " + maxLength + " caracteres.");
+        const items = uniqueNames(state.categories.concat(state.tags));
+        if (!name || name.length > 80) {
+          showToast("Informe um nome válido com até 80 caracteres.");
           return false;
         }
         if (items.some((item) => item.toLocaleLowerCase("pt-BR") === name.toLocaleLowerCase("pt-BR"))) {
-          showToast("Já existe uma " + (type === "category" ? "categoria" : "tag") + " com esse nome.");
+          showToast("Já existe um nome com esse texto.");
           return false;
         }
-        if (items.length >= 100) {
-          showToast("O limite de " + (type === "category" ? "categorias" : "tags") + " foi atingido.");
+        if (state.tags.length >= 100) {
+          showToast("O limite de nomes foi atingido.");
           return false;
         }
         const previous = cloneFinance();
-        items.push(name);
+        state.tags.push(name);
         if (!await saveState(previous)) return false;
         renderClassificationOptions();
         renderClassificationManager();
-        showToast((type === "category" ? "Categoria" : "Tag") + " adicionada.");
+        if (classificationReturnTarget === "entry") {
+          document.getElementById("entry-category").value = name;
+        }
+        if (classificationReturnTarget === "tag-budget") {
+          renderTagBudgetTagOptions(name);
+        }
+        showToast("Nome adicionado.");
         return true;
       }
 
@@ -351,27 +364,26 @@
           : "Tema alterado, mas não foi possível salvar a preferência neste navegador.");
       }
 
-      async function removeClassification(type, name) {
-        if (type === "category" && state.categories.length === 1) {
-          showToast("Mantenha pelo menos uma categoria.");
+      async function removeClassification(name) {
+        if (state.categories.length === 1 && state.categories.includes(name)) {
+          showToast("Mantenha pelo menos um nome.");
           return;
         }
-        const inUse = type === "category"
-          ? state.transactions.some((transaction) => transaction.category === name) ||
-            state.budgets.some((budget) => budget.category === name)
-          : state.transactions.some((transaction) => transactionTags(transaction).includes(name)) ||
-            state.tagBudgets.some((budget) => budget.tag === name);
+        const inUse = state.transactions.some((transaction) =>
+          transaction.category === name || transactionTags(transaction).includes(name)) ||
+          state.budgets.some((budget) => budget.category === name) ||
+          state.tagBudgets.some((budget) => budget.tag === name);
         if (inUse) {
           showToast("Não é possível remover este item enquanto estiver em uso.");
           return;
         }
         const previous = cloneFinance();
-        if (type === "category") state.categories = state.categories.filter((item) => item !== name);
-        else state.tags = state.tags.filter((item) => item !== name);
+        state.categories = state.categories.filter((item) => item !== name);
+        state.tags = state.tags.filter((item) => item !== name);
         if (!await saveState(previous)) return;
         renderClassificationOptions();
         renderClassificationManager();
-        showToast((type === "category" ? "Categoria" : "Tag") + " removida.");
+        showToast("Nome removido.");
       }
 
       async function refreshAdminData() {
@@ -799,7 +811,11 @@
         return '<table class="transactions-table"><thead><tr><th>Movimentação</th><th>Categoria</th><th>Data</th><th>Conta / destino</th><th style="text-align:right">Valor</th><th>Ações</th></tr></thead><tbody>' +
           rows.map((item) => {
             const tags = transactionTags(item);
-            const icon = item.type === "income" || item.type === "withdrawal" ? "↙" : item.type === "contribution" ? "◈" : item.type === "cardPayment" ? "▣" : "↗";
+            const icon = item.type === "income" || item.type === "withdrawal" ? "↙" : item.type === "contribution" ? "◈" : "↗";
+            const iconHtml = item.type === "cardPayment"
+              ? '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 3.5h8l3 3v14h-11z"></path><path d="M14.5 3.5v3h3"></path><path d="M9.5 11h5M9.5 15h3"></path><path d="M13.5 10.5c-.4-.7-1.1-1-2-1-1.1 0-2 .6-2 1.5s.9 1.5 2 1.5 2 .6 2 1.5-.9 1.5-2 1.5c-.9 0-1.6-.3-2-1"></path><path d="M11.5 8.5v10"></path></svg>'
+              : icon;
+            const iconClass = item.type === "expense" ? " expense" : item.type === "income" ? " income" : "";
             const signClass = item.amount > 0 ? "positive" : item.type === "contribution" ? "" : "negative";
             const transactionId = escapeHtml(String(item.id));
             const description = escapeHtml(item.description);
@@ -816,7 +832,7 @@
             const actions = item.type === "cardPayment"
               ? '<button type="button" class="secondary-button" data-transaction-action="delete" data-transaction-id="' + transactionId + '" aria-label="Excluir pagamento ' + description + '">Desfazer</button>'
               : '<button type="button" class="secondary-button" data-transaction-action="edit" data-transaction-id="' + transactionId + '" aria-label="Editar movimentação ' + description + '">Editar</button><button type="button" class="secondary-button" data-transaction-action="delete" data-transaction-id="' + transactionId + '" aria-label="Excluir movimentação ' + description + '">Excluir</button>';
-            return "<tr><td><div class=\"transaction-name\"><span class=\"transaction-icon\">" + icon + "</span><span>" + description + "<small class=\"transaction-sub\">" + details + "</small></span></div></td><td><span class=\"category-pill\">" + escapeHtml(item.category) + "</span></td><td>" + displayDate(escapeHtml(item.date)) + "</td><td>" + escapeHtml(getTransactionAccountLabel(item)) + "</td><td class=\"amount " + signClass + "\">" + (item.amount > 0 ? "+ " : "− ") + money(Math.abs(item.amount)) + "</td><td class=\"transaction-actions-cell\"><div class=\"transaction-actions\">" + actions + "</div></td></tr>";
+            return "<tr><td><div class=\"transaction-name\"><span class=\"transaction-icon" + iconClass + "\">" + iconHtml + "</span><span>" + description + "<small class=\"transaction-sub\">" + details + "</small></span></div></td><td><span class=\"category-pill\">" + escapeHtml(item.category) + "</span></td><td>" + displayDate(escapeHtml(item.date)) + "</td><td>" + escapeHtml(getTransactionAccountLabel(item)) + "</td><td class=\"amount " + signClass + "\">" + (item.amount > 0 ? "+ " : "− ") + money(Math.abs(item.amount)) + "</td><td class=\"transaction-actions-cell\"><div class=\"transaction-actions\">" + actions + "</div></td></tr>";
           }).join("") + "</tbody></table>";
       }
 
@@ -2411,6 +2427,24 @@
         editingGoalId = null;
       }
 
+      function renderTagBudgetTagOptions(selectedTag) {
+        const tagSelect = document.getElementById("tag-budget-tag");
+        tagSelect.replaceChildren();
+        state.tags.forEach((tag) => {
+          const option = document.createElement("option");
+          option.value = tag;
+          option.textContent = tag;
+          tagSelect.appendChild(option);
+        });
+        const addOption = document.createElement("option");
+        addOption.value = "__add_tag__";
+        addOption.textContent = "＋ Adicionar tag";
+        tagSelect.appendChild(addOption);
+        const selected = state.tags.includes(selectedTag) ? selectedTag : state.tags[0];
+        tagSelect.value = selected || "";
+        tagSelect.dataset.previousValue = tagSelect.value;
+      }
+
       function openTagBudgetModal(type, recordId, tagName) {
         editingTagBudgetId = recordId ? String(recordId) : null;
         const record = editingTagBudgetId
@@ -2423,16 +2457,13 @@
         if (!state.tags.length) {
           editingTagBudgetId = null;
           showToast("Crie uma tag antes de definir limites ou metas por tag.");
-          openClassificationModal();
+          openClassificationModal("tag-budget");
           return;
         }
         const budgetType = record ? record.type : type || activeTagBudgetType;
         const tagSelect = document.getElementById("tag-budget-tag");
-        tagSelect.innerHTML = state.tags.map((tag) =>
-          '<option value="' + escapeHtml(tag) + '">' + escapeHtml(tag) + '</option>'
-        ).join("");
         document.getElementById("tag-budget-kind").value = budgetType;
-        tagSelect.value = record ? record.tag : state.tags.includes(tagName) ? tagName : state.tags[0];
+        renderTagBudgetTagOptions(record ? record.tag : state.tags.includes(tagName) ? tagName : state.tags[0]);
         setMoneyInput("tag-budget-amount", record ? record.monthlyLimit : "");
         updateTagBudgetModalType();
         document.getElementById("tag-budget-modal-backdrop").classList.add("open");
@@ -3193,7 +3224,7 @@
           return;
         }
         if (classificationAction) {
-          removeClassification(classificationAction.dataset.classificationDelete, classificationAction.dataset.classificationName);
+          removeClassification(classificationAction.dataset.classificationName);
           return;
         }
         if (transactionAction) {
@@ -3222,21 +3253,31 @@
       document.getElementById("classification-modal-backdrop").addEventListener("click", (event) => {
         if (event.target.id === "classification-modal-backdrop") closeClassificationModal();
       });
-      document.getElementById("category-form").addEventListener("submit", async (event) => {
+      document.getElementById("classification-form").addEventListener("submit", async (event) => {
         event.preventDefault();
-        const input = document.getElementById("new-category");
-        if (await addClassification("category", input.value)) {
+        const input = document.getElementById("new-classification");
+        if (await addClassification(input.value)) {
           input.value = "";
           input.focus();
         }
       });
-      document.getElementById("tag-form").addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const input = document.getElementById("new-tag");
-        if (await addClassification("tag", input.value)) {
-          input.value = "";
-          input.focus();
+      document.getElementById("entry-category").addEventListener("change", (event) => {
+        const select = event.currentTarget;
+        if (select.value !== "__add_classification__") {
+          select.dataset.previousValue = select.value;
+          return;
         }
+        select.value = select.dataset.previousValue || "Outros";
+        openClassificationModal("entry");
+      });
+      document.getElementById("tag-budget-tag").addEventListener("change", (event) => {
+        const tagSelect = event.currentTarget;
+        if (tagSelect.value !== "__add_tag__") {
+          tagSelect.dataset.previousValue = tagSelect.value;
+          return;
+        }
+        tagSelect.value = tagSelect.dataset.previousValue || state.tags[0] || "";
+        openClassificationModal("tag-budget");
       });
       document.getElementById("help-button").addEventListener("click", openHelpModal);
       document.getElementById("notifications-button").addEventListener("click", openNotificationsModal);
