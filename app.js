@@ -223,6 +223,15 @@
         return names;
       }
 
+      function capitalizeFirstLetter(value) {
+        const text = String(value || "").trim();
+        return text ? text.charAt(0).toLocaleUpperCase("pt-BR") + text.slice(1) : "";
+      }
+
+      function capitalizeInput(input) {
+        input.value = capitalizeFirstLetter(input.value);
+      }
+
       function transactionTags(transaction) {
         let tags = Array.isArray(transaction.tags)
           ? transaction.tags.filter((tag) => typeof tag === "string")
@@ -327,7 +336,7 @@
       }
 
       async function addClassification(value) {
-        const name = value.trim();
+        const name = capitalizeFirstLetter(value);
         const items = uniqueNames(state.categories.concat(state.tags));
         if (!name || name.length > 80) {
           showToast("Informe um nome válido com até 80 caracteres.");
@@ -3294,6 +3303,10 @@
           input.focus();
         }
       });
+      document.getElementById("entry-description").addEventListener("input", (event) =>
+        capitalizeInput(event.currentTarget));
+      document.getElementById("new-classification").addEventListener("input", (event) =>
+        capitalizeInput(event.currentTarget));
       document.getElementById("entry-category").addEventListener("change", (event) => {
         const select = event.currentTarget;
         if (select.value !== "__add_classification__") {
@@ -3586,7 +3599,7 @@
           return;
         }
         if (entryType === "account") {
-          const name = document.getElementById("entry-description").value.trim();
+          const name = capitalizeFirstLetter(document.getElementById("entry-description").value);
           if (!name) {
             showToast("Informe o nome da conta.");
             return;
@@ -3645,11 +3658,11 @@
           showToast("A retirada não pode superar o saldo de aportes disponível neste ativo.");
           return;
         }
-        const category = entryType === "contribution"
+        const category = capitalizeFirstLetter(entryType === "contribution"
           ? document.getElementById("entry-asset").value
           : entryType === "withdrawal"
             ? selectedWithdrawalAsset.category
-            : document.getElementById("entry-category").value;
+            : document.getElementById("entry-category").value);
         const selectedCard = usingCreditCard ? getCardById(document.getElementById("entry-card").value) : null;
         if (usingCreditCard && (!selectedCard || selectedCard.mode !== "tracked")) {
           showToast("Selecione um cartão configurado para controle completo.");
@@ -3675,8 +3688,8 @@
         const transaction = {
           id: transactionIndex >= 0 ? state.transactions[transactionIndex].id : Date.now(),
           description: entryType === "withdrawal"
-            ? selectedWithdrawalAsset.name
-            : document.getElementById("entry-description").value.trim(),
+            ? capitalizeFirstLetter(selectedWithdrawalAsset.name)
+            : capitalizeFirstLetter(document.getElementById("entry-description").value),
           category,
           account,
           date: transactionDate,

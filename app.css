@@ -174,7 +174,9 @@
     .budget-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
     .budget-actions button { padding: 6px 9px; font-size: 10px; }
     .tag-budget-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 18px 0; }
-    .tag-budget-toolbar .field { width: min(230px, 100%); margin: 0; }
+    .tag-budget-toolbar .field { display: flex; align-items: center; gap: 8px; width: auto; margin: 0; }
+    .tag-budget-toolbar .field label { flex: 0 0 auto; margin: 0; }
+    .tag-budget-toolbar .field select { width: auto; min-width: 170px; }
     .tag-budget-switch { display: flex; gap: 4px; padding: 4px; border-radius: 9px; background: #f1f3f0; }
     .tag-budget-switch button { padding: 8px 14px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-weight: 600; cursor: pointer; }
     .tag-budget-switch button.selected { background: white; color: var(--green); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
@@ -323,7 +325,7 @@
     .type-switch { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; border-radius: 10px; background: #f4f6f3; padding: 4px; margin-bottom: 17px; }
     .type-switch[hidden] { display: none; }
     .type-switch button { border: 0; border-radius: 7px; padding: 9px 5px; background: transparent; color: #727d76; font-size: 10px; font-weight: 600; }
-    .type-switch button.selected { background: #fff; color: var(--green-dark); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .type-switch button.selected { background: var(--green); color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
     .field { margin-bottom: 13px; }
     .field label { display: block; font-size: 10px; font-weight: 650; color: #5e6a63; margin-bottom: 6px; }
     .field input, .field select { width: 100%; border: 1px solid #e3e7e2; border-radius: 8px; background: #fff; color: var(--ink); padding: 10px 11px; outline: none; }
@@ -429,6 +431,7 @@
       .page-grid { grid-template-columns: 1fr; }
       .tag-budget-toolbar { align-items: stretch; flex-direction: column; }
       .tag-budget-toolbar .field { width: 100%; }
+      .tag-budget-toolbar .field select { flex: 1; width: 100%; min-width: 0; }
       .tag-budget-summary { grid-template-columns: 1fr; }
       #view-tags .panel-heading { align-items: flex-start; }
       #view-tags > section.panel:first-of-type > .panel-heading { display: block; }
@@ -508,12 +511,12 @@
     :root[data-theme="dark"] .period-select,
     :root[data-theme="dark"] .field input,
     :root[data-theme="dark"] .field select,
-    :root[data-theme="dark"] .user-actions select,
-    :root[data-theme="dark"] .type-switch button.selected {
+    :root[data-theme="dark"] .user-actions select {
       background: var(--paper);
       color: var(--ink);
       border-color: var(--line);
     }
+    :root[data-theme="dark"] .type-switch button.selected { background: #27765e; color: #fff; }
     :root[data-theme="dark"] .tag-budget-switch { background: #151e19; }
     :root[data-theme="dark"] .tag-budget-switch button { color: #a2afa7; }
     :root[data-theme="dark"] .tag-budget-switch button.selected { background: var(--paper); color: var(--green); }
