@@ -3849,7 +3849,7 @@
         }).format(new Date());
         const userName = currentUser ? currentUser.name : "Usuário";
         document.getElementById("statement-print-header").innerHTML =
-          '<div class="statement-print-brand"><img class="statement-print-mark" src="/favicon.svg" alt="Usvi"><div><strong>Usvi</strong>' +
+          '<div class="statement-print-brand"><img class="statement-print-mark" src="favicon.svg" alt="Usvi"><div><strong>Usvi</strong>' +
           '<small>Suas Finanças em equilíbrio</small></div></div><div class="statement-print-title">' +
           '<div><p>EXTRATO FINANCEIRO</p><h1>Movimentações</h1><span>Período: ' + escapeHtml(period) +
           '</span></div><div class="statement-print-meta"><strong>' + escapeHtml(userName) +

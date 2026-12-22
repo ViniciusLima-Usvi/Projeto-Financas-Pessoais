@@ -897,7 +897,7 @@ def statement_pdf(transactions, cards, month, recipient_name, generated_at=None)
     from reportlab.lib.units import mm
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
-    from reportlab.graphics.shapes import Drawing, Rect, String
+    from reportlab.graphics.shapes import Circle, Drawing, Path, Rect
     from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
     from xml.sax.saxutils import escape
 
@@ -1180,7 +1180,24 @@ def statement_pdf(transactions, cards, month, recipient_name, generated_at=None)
 
     mark = Drawing(26, 26)
     mark.add(Rect(0, 0, 26, 26, rx=8, ry=8, fillColor=colors.HexColor("#27765E"), strokeColor=None))
-    mark.add(String(13, 7, "U", fontName="UsviSans", fontSize=16, fillColor=colors.white, textAnchor="middle"))
+    logo_path = Path(
+        fillColor=colors.white,
+        strokeColor=None,
+        isClipPath=False,
+    )
+    logo_path.moveTo(7.3125, 18.6875)
+    logo_path.lineTo(7.3125, 12.59375)
+    logo_path.curveTo(7.3125, 8.125, 9.34375, 5.6875, 13, 5.6875)
+    logo_path.curveTo(16.65625, 5.6875, 18.6875, 8.125, 18.6875, 12.59375)
+    logo_path.lineTo(18.6875, 18.6875)
+    logo_path.lineTo(15.4375, 18.6875)
+    logo_path.lineTo(15.4375, 12.59375)
+    logo_path.curveTo(15.4375, 10.15625, 14.625, 9.0625, 13, 9.0625)
+    logo_path.curveTo(11.375, 9.0625, 10.5625, 10.15625, 10.5625, 12.59375)
+    logo_path.lineTo(10.5625, 18.6875)
+    logo_path.close()
+    mark.add(logo_path)
+    mark.add(Circle(19.90625, 6.5, 2.03125, fillColor=colors.HexColor("#B9E3CA"), strokeColor=None))
     brand_table = Table(
         [[mark, [Paragraph("Usvi", brand_name_style), Paragraph("Suas Finanças em equilíbrio", brand_tag_style)]]],
         colWidths=[34, 148 * mm],
