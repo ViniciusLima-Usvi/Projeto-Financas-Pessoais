@@ -1,4 +1,9 @@
 {
     "python.terminal.useEnvFile": true,
-    "python-envs.defaultEnvManager": "ms-python.python:system"
+    "python-envs.defaultEnvManager": "ms-python.python:system",
+    "github.copilot.chat.commitMessageGeneration.instructions": [
+        {
+            "text": "Gere a mensagem de commit sempre em português do Brasil. Seja objetivo e use Conventional Commits quando apropriado (feat, fix, refactor, docs, chore). Não traduza a mensagem para inglês."
+        }
+    ]
 }

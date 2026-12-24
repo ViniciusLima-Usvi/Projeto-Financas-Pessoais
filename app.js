@@ -229,7 +229,12 @@
       }
 
       function capitalizeInput(input) {
-        input.value = capitalizeFirstLetter(input.value);
+        const value = String(input.value || "");
+        const withoutLeadingWhitespace = value.replace(/^\s+/, "");
+        const leadingWhitespace = value.slice(0, value.length - withoutLeadingWhitespace.length);
+        input.value = withoutLeadingWhitespace
+          ? leadingWhitespace + withoutLeadingWhitespace.charAt(0).toLocaleUpperCase("pt-BR") + withoutLeadingWhitespace.slice(1)
+          : value;
       }
 
       function transactionTags(transaction) {
@@ -1086,11 +1091,12 @@
         return "R$ " + (amount / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "k";
       }
 
-      function renderAllocationChart() {
-        const chart = document.getElementById("allocation-donut");
-        const list = document.getElementById("allocation-list");
+      function renderAllocationChart(chartId = "allocation-donut", listId = "allocation-list", emptyNoteId = "empty-allocation-chart-note") {
+        const chart = document.getElementById(chartId);
+        const list = document.getElementById(listId);
+        if (!chart || !list) return;
         const chartBody = chart.closest(".allocation-body");
-        const emptyNote = document.getElementById("empty-allocation-chart-note");
+        const emptyNote = document.getElementById(emptyNoteId);
         const sampleAllocations = [
           { category: "Ações", amount: 43 },
           { category: "Renda fixa", amount: 26 },
@@ -1130,14 +1136,42 @@
           stop = nextStop;
           return segment;
         });
-        chart.style.background = "conic-gradient(" + segments.map((segment) =>
-          segment.color + " " + segment.start + "% " + segment.end + "%"
-        ).join(", ") + ")";
+        chart.style.background = "transparent";
         chart.setAttribute("aria-label", "Alocação: " + segments.map((segment) =>
           segment.category + " " + Math.round(segment.percentage) + "%"
         ).join(", "));
         chart.querySelector(".donut-label strong").textContent = state.sampleProfile ? "R$ 38,4k" : compactMoney(state.invested);
         chart.querySelector(".donut-label span").textContent = state.sampleProfile ? "investidos" : "aportes líquidos";
+        const svg = chart.querySelector(".donut-chart");
+        if (svg) {
+          const svgNamespace = "http://www.w3.org/2000/svg";
+          const outerRadius = 46;
+          const innerRadius = 28;
+          const point = (radius, angle) => {
+            const radians = (angle - 90) * Math.PI / 180;
+            return [50 + radius * Math.cos(radians), 50 + radius * Math.sin(radians)];
+          };
+          svg.replaceChildren();
+          segments.forEach((segment) => {
+            const startAngle = segment.start / 100 * 360;
+            const endAngle = segment.end / 100 * 360;
+            const largeArc = endAngle - startAngle > 180 ? 1 : 0;
+            const [outerStartX, outerStartY] = point(outerRadius, startAngle);
+            const [outerEndX, outerEndY] = point(outerRadius, endAngle);
+            const [innerEndX, innerEndY] = point(innerRadius, endAngle);
+            const [innerStartX, innerStartY] = point(innerRadius, startAngle);
+            const path = document.createElementNS(svgNamespace, "path");
+            path.classList.add("allocation-segment");
+            path.setAttribute("d", "M " + outerStartX + " " + outerStartY +
+              " A " + outerRadius + " " + outerRadius + " 0 " + largeArc + " 1 " + outerEndX + " " + outerEndY +
+              " L " + innerEndX + " " + innerEndY +
+              " A " + innerRadius + " " + innerRadius + " 0 " + largeArc + " 0 " + innerStartX + " " + innerStartY + " Z");
+            path.setAttribute("fill", segment.color);
+            path.setAttribute("tabindex", "0");
+            path.setAttribute("aria-label", segment.category + ": " + Math.round(segment.percentage) + "%");
+            svg.appendChild(path);
+          });
+        }
         list.replaceChildren();
         segments.forEach((segment) => {
           const row = document.createElement("div");
@@ -1235,6 +1269,7 @@
           ? "A alocação considera os aportes registrados por classe de ativo."
           : "Ainda não há investimentos neste perfil.";
         renderAllocationChart();
+        renderAllocationChart("portfolio-allocation-donut", "portfolio-allocation-list", "empty-portfolio-allocation-chart-note");
         document.getElementById("sample-assets-panel").hidden = !state.sampleProfile;
       }
 
@@ -1767,7 +1802,7 @@
             : "";
           return '<article class="mini-card account-card credit-card"><span>Cartão · ' + escapeHtml(card.name) +
             '</span><strong>' + money(outstanding) + '</strong><small>Em aberto · ' + modeLabel +
-            '</small><small>Fecha dia ' + Number(card.closingDay) + ' · Vence dia ' + Number(card.dueDay) +
+            '</small><small> · Fecha dia ' + Number(card.closingDay) + ' · Vence dia ' + Number(card.dueDay) +
             ' · Limite ' + money(limit) + '</small><div class="progress"><i style="width:' + usedPercent +
             '%;background:#d29d4c"></i></div><div class="account-card-actions">' + invoiceButton + purchaseButton + manualButton +
             '<button type="button" class="secondary-button" data-card-action="edit" data-card-id="' + escapeHtml(String(card.id)) +
@@ -2775,17 +2810,18 @@
         document.getElementById("help-modal-backdrop").classList.remove("open");
       }
 
-      async function openNotificationsModal() {
-        if (currentUser && currentUser.role === "admin") {
-          try {
-            await refreshAdminData();
-          } catch (error) {
-            showToast("Não foi possível atualizar as notificações: " + error.message);
-          }
-        }
+      function openNotificationsModal() {
         renderNotifications();
         document.getElementById("notifications-modal-backdrop").classList.add("open");
         document.getElementById("close-notifications-modal").focus();
+
+        if (currentUser && currentUser.role === "admin") {
+          void refreshAdminData()
+            .then(() => renderNotifications())
+            .catch((error) => {
+              showToast("Não foi possível atualizar as notificações: " + error.message);
+            });
+        }
       }
 
       function closeNotificationsModal() {
@@ -3186,6 +3222,7 @@
       }
 
       async function handleImportFile(event) {
+
         const input = event.currentTarget;
         const file = input.files && input.files[0];
         if (!file) return;
@@ -3955,4 +3992,3 @@
       });
       initializeApp();
     }());
-  

@@ -157,7 +157,7 @@
           <section class="panel" id="sample-allocation-panel">
             <div class="panel-heading"><div><h2>Alocação da carteira</h2><p>Distribuição por classe de ativo</p></div><button class="text-link" data-view-link="portfolio">Detalhes →</button></div>
             <div class="allocation-body">
-              <div class="donut" id="allocation-donut" role="img" aria-label="Alocação: ações 43%, renda fixa 26%, fundos imobiliários 17%, cripto e outros 14%"><div class="donut-label"><strong>R$ 38,4k</strong><span>investidos</span></div></div>
+              <div class="donut" id="allocation-donut" role="img" aria-label="Alocação: ações 43%, renda fixa 26%, fundos imobiliários 17%, cripto e outros 14%"><svg class="donut-chart" viewBox="0 0 100 100" aria-hidden="true"></svg><div class="donut-label"><strong>R$ 38,4k</strong><span>investidos</span></div></div>
               <div class="allocation-list" id="allocation-list">
                 <div class="allocation-row"><span class="allocation-name"><i class="asset-dot" style="background:#27765e"></i>Ações</span><strong>43%</strong></div>
                 <div class="allocation-row"><span class="allocation-name"><i class="asset-dot" style="background:#8bb79c"></i>Renda fixa</span><strong>26%</strong></div>
@@ -225,6 +225,14 @@
         <div class="stat-grid" style="grid-template-columns:minmax(220px,360px)">
           <article class="stat-card"><div class="stat-top"><span>Saldo líquido de aportes</span><span class="stat-symbol stat-symbol-invested" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 19V5"></path><path d="M4 19h16"></path><path d="m7 15 4-4 3 2 5-6"></path><path d="M16 7h3v3"></path></svg></span></div><strong class="stat-value" id="portfolio-total">R$ 38.450,00</strong><span class="stat-foot" id="portfolio-asset-count">Aportes registrados; ativos individuais não informados.</span></article>
         </div>
+        <section class="panel page-panel" id="portfolio-allocation-panel">
+          <div class="panel-heading"><div><h2>Alocação da carteira</h2><p>Distribuição por classe de ativo</p></div></div>
+          <div class="allocation-body">
+            <div class="donut" id="portfolio-allocation-donut" role="img" aria-label="Alocação da carteira"><svg class="donut-chart" viewBox="0 0 100 100" aria-hidden="true"></svg><div class="donut-label"><strong>R$ 38,4k</strong><span>investidos</span></div></div>
+            <div class="allocation-list" id="portfolio-allocation-list"></div>
+          </div>
+          <div class="empty-note" id="empty-portfolio-allocation-chart-note" hidden></div>
+        </section>
         <section class="panel page-panel" id="sample-assets-panel"><div class="panel-heading"><div><h2>Seus ativos</h2><p>Posição atual da carteira</p></div></div>
           <div class="table-wrap"><table><thead><tr><th>Ativo</th><th>Classe</th><th>Quantidade</th><th>Preço médio</th><th style="text-align:right">Valor atual</th></tr></thead><tbody>
             <tr><td><strong>ITSA4</strong><span class="transaction-sub">Itaúsa</span></td><td>Ações</td><td>320</td><td>R$ 9,84</td><td class="amount">R$ 3.840,00</td></tr>
@@ -234,7 +242,7 @@
           </tbody></table></div>
         </section>
         <section class="panel page-panel" id="registered-assets-panel" hidden><div class="panel-heading"><div><h2>Seus ativos</h2><p>Saldo líquido dos aportes e retiradas</p></div></div>
-          <div class="table-wrap"><table><thead><tr><th>Ativo</th><th>Classe</th><th>Total aportado</th><th>Retirado</th><th style="text-align:right">Saldo de aportes</th></tr></thead><tbody id="registered-assets-body"></tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th>Ativo</th><th>Classe</th><th>Total aportado</th><th>Total retirado</th><th>Saldo de aportes</th></tr></thead><tbody id="registered-assets-body"></tbody></table></div>
           <div class="empty-note">Saldo de aportes não é cotação atual nem rentabilidade; quantidade e valor de mercado não são acompanhados.</div>
         </section>
         <section class="panel page-panel" id="empty-assets-panel" hidden><div class="panel-heading"><div><h2>Seus ativos</h2><p>Registre aportes para acompanhar seus investimentos neste perfil.</p></div></div><div class="empty-note">Ainda não há ativos cadastrados. Ao registrar um aporte, informe o nome ou código do ativo.</div></section>

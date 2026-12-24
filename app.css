@@ -128,7 +128,10 @@
     .bar-label { position: absolute; bottom: -19px; font-size: 9px; color: #919a94; }
     .chart-wrap { padding-bottom: 15px; }
     .allocation-body { display: flex; align-items: center; gap: 22px; padding: 22px 4px 12px; }
-    .donut { width: 132px; height: 132px; flex: 0 0 132px; border-radius: 50%; background: conic-gradient(#27765e 0 43%, #8bb79c 43% 69%, #d2a75f 69% 86%, #cbd9ce 86% 100%); position: relative; display: grid; place-items: center; }
+    .donut { width: 132px; height: 132px; flex: 0 0 132px; border-radius: 50%; background: conic-gradient(#27765e 0 43%, #8bb79c 43% 69%, #d2a75f 69% 86%, #cbd9ce 86% 100%); position: relative; display: grid; place-items: center; transition: transform .28s ease, filter .28s ease; transform-origin: center; }
+    .donut-chart { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .allocation-segment { cursor: pointer; transform-box: fill-box; transform-origin: center; transition: transform .22s ease, filter .22s ease; }
+    .allocation-segment:hover, .allocation-segment:focus-visible { transform: scale(1.08); filter: drop-shadow(0 5px 5px rgba(39, 118, 94, .3)); outline: none; }
     .donut:after { content: ""; height: 82px; width: 82px; border-radius: 50%; background: white; position: absolute; }
     .donut-label { position: relative; z-index: 1; text-align: center; }
     .donut-label strong { display: block; font-size: 15px; }
@@ -138,6 +141,16 @@
     .allocation-name { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
     .allocation-row strong { color: var(--ink); font-size: 10px; }
     .asset-dot { height: 7px; width: 7px; border-radius: 3px; }
+    #portfolio-allocation-panel .allocation-body { gap: 34px; padding: 30px 10px 18px; }
+    #portfolio-allocation-panel .donut { width: 220px; height: 220px; flex-basis: 220px; }
+    #portfolio-allocation-panel .donut:after { width: 136px; height: 136px; }
+    #portfolio-allocation-panel .allocation-row { padding: 9px 0; font-size: 13px; }
+    #portfolio-allocation-panel .allocation-row strong { font-size: 13px; }
+    #portfolio-allocation-panel .allocation-name { gap: 9px; }
+    @media (prefers-reduced-motion: reduce) {
+      .allocation-segment { transition: none; }
+      .allocation-segment:hover, .allocation-segment:focus-visible { transform: none; filter: none; }
+    }
     .transactions-panel { padding-bottom: 6px; }
     .table-wrap { overflow-x: auto; margin: 12px -4px 0; }
     .transaction-filter-panel { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin: -8px 0 15px; }
@@ -158,6 +171,7 @@
     .transaction-icon.income { background: #e7f3eb; color: #27765e; }
     .transaction-sub { display: block; overflow: hidden; color: #7f8b84; font-weight: 400; font-size: 11px; line-height: 1.35; margin-top: 4px; text-overflow: ellipsis; white-space: nowrap; }
     .amount { text-align: right; font-size: 14px; font-weight: 700; }
+    #registered-assets-panel th:nth-child(n+3) { text-align: right; }
     .category-pill { padding: 6px 9px; border-radius: 20px; background: #f6f7f5; color: #66716b; font-size: 11px; }
     .view { display: none; }
     .view.active { display: block; }
@@ -387,6 +401,8 @@
       .allocation-body { gap: 12px; }
       .donut { height: 112px; width: 112px; flex-basis: 112px; }
       .donut:after { width: 70px; height: 70px; }
+      #portfolio-allocation-panel .donut { width: 190px; height: 190px; flex-basis: 190px; }
+      #portfolio-allocation-panel .donut:after { width: 116px; height: 116px; }
     }
     @media (max-width: 800px) {
       .sidebar { width: 68px; flex-basis: 68px; padding: 20px 9px; align-items: center; }
@@ -429,6 +445,9 @@
       .panel { padding: 16px 14px; }
       .allocation-body { justify-content: center; }
       .donut { height: 112px; width: 112px; flex-basis: 112px; }
+      #portfolio-allocation-panel .allocation-body { gap: 18px; }
+      #portfolio-allocation-panel .donut { height: 160px; width: 160px; flex-basis: 160px; }
+      #portfolio-allocation-panel .donut:after { width: 98px; height: 98px; }
       .page-grid { grid-template-columns: 1fr; }
       .tag-budget-toolbar { align-items: stretch; flex-direction: column; }
       .tag-budget-toolbar .field { width: 100%; }
