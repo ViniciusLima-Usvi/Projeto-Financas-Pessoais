@@ -18,10 +18,11 @@
 
     [hidden] { display: none !important; }
     * { box-sizing: border-box; }
-    body { margin: 0; color: var(--ink); background: var(--canvas); font-size: 14px; }
+    html { width: 100%; min-width: 0; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+    body { width: 100%; min-width: 0; margin: 0; color: var(--ink); background: var(--canvas); font-size: 14px; overflow-x: hidden; }
     button, input, select { font: inherit; }
     button { cursor: pointer; }
-    .app { display: flex; min-height: 100vh; }
+    .app { display: flex; width: 100%; min-width: 0; min-height: 100vh; }
     .sidebar {
       width: 250px; flex: 0 0 250px; padding: 27px 17px 20px;
       background: #fff; border-right: 1px solid var(--line); display: flex; flex-direction: column;
@@ -427,7 +428,7 @@
       .mobile-topbar-brand .brand-copy { flex: 1 1 auto; min-width: 0; gap: 1px; overflow: hidden; }
       .mobile-topbar-brand .brand-name { font-size: 15px; line-height: 1; }
       .mobile-topbar-brand .brand-tagline { overflow: hidden; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
-      .top-actions { flex: 0 0 auto; gap: 6px; margin-left: auto; }
+      .top-actions { flex: 0 0 auto; min-width: 0; gap: 6px; margin-left: auto; }
       .top-actions .icon-button { display: grid; height: 32px; width: 32px; }
       .top-actions .primary-button { padding: 8px 9px; font-size: 10px; gap: 4px; white-space: nowrap; }
       .page-heading { align-items: flex-start; flex-direction: column; margin-bottom: 17px; }
@@ -457,7 +458,7 @@
       #view-tags > section.panel:first-of-type > .panel-heading { display: block; }
       #view-tags > section.panel:first-of-type > .panel-heading .page-heading-actions { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; width: 100%; margin-top: 12px; }
       #view-tags > section.panel:first-of-type > .panel-heading .page-heading-actions button { min-width: 0; min-height: 40px; justify-content: center; text-align: center; }
-      .mobile-nav { position: fixed; display: flex; z-index: 5; bottom: 0; left: 0; right: 0; justify-content: flex-start; overflow-x: auto; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.97); border-top: 1px solid var(--line); }
+      .mobile-nav { position: fixed; display: flex; z-index: 5; bottom: 0; left: 0; right: 0; justify-content: flex-start; overflow-x: auto; padding: 8px max(0px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)) max(0px, env(safe-area-inset-right)); background: rgba(255,255,255,.97); border-top: 1px solid var(--line); }
       .mobile-nav button { min-width: 40px; flex: 1 1 0; border: 0; background: transparent; color: #87918b; display: flex; flex-direction: column; gap: 3px; align-items: center; font-size: 9px; line-height: 1.15; padding: 3px 2px; text-align: center; white-space: normal; }
       .mobile-nav button.active { color: var(--green); font-weight: 700; }
       .mobile-nav .nav-icon { flex: 0 0 20px; }
@@ -485,6 +486,7 @@
       .setting-row { align-items: flex-start; flex-direction: column; }
       .classification-form { align-items: stretch; flex-direction: column; }
       .toast { left: 15px; right: 15px; bottom: 75px; text-align: center; }
+      .field input, .field select, .field textarea { font-size: 16px; }
     }
     @media (max-width: 374px) {
       .mobile-topbar-brand .brand-tagline { display: none; }
